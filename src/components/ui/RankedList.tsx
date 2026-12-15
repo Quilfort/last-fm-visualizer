@@ -1,0 +1,52 @@
+import { formatNumber } from "@/lib/format";
+import type { RankedItem } from "@/lib/scrobbles/types";
+
+interface RankedListProps {
+  items: RankedItem[];
+  /** Unit shown in the accessible description of each count, e.g. "plays". */
+  unit?: string;
+  emptyMessage?: string;
+}
+
+/**
+ * A numbered list with a count per row and a bar showing each count relative
+ * to the #1 item. Used for every "top X" list.
+ */
+export function RankedList({ items, unit = "plays", emptyMessage = "No plays in this period." }: RankedListProps) {
+  if (items.length === 0) {
+    return <p className="text-sm text-muted">{emptyMessage}</p>;
+  }
+
+  const max = items[0].count;
+
+  return (
+    <ol className="flex flex-col gap-3">
+      {items.map((item) => (
+        <li key={item.key} className="grid grid-cols-[1.75rem_1fr_auto] items-center gap-x-3">
+          <span className="text-right text-sm tabular-nums text-muted">{item.rank}</span>
+
+          <div className="min-w-0">
+            <p className="truncate text-sm font-medium" title={item.label}>
+              {item.label}
+            </p>
+            {item.sublabel && (
+              <p className="truncate text-xs text-muted" title={item.sublabel}>
+                {item.sublabel}
+              </p>
+            )}
+            <div className="mt-1 h-1 rounded-full bg-track" aria-hidden>
+              <div
+                className="h-1 rounded-full bg-accent"
+                style={{ width: `${(item.count / max) * 100}%` }}
+              />
+            </div>
+          </div>
+
+          <span className="text-sm tabular-nums" aria-label={`${formatNumber(item.count)} ${unit}`}>
+            {formatNumber(item.count)}
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
+}
