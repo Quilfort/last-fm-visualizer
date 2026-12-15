@@ -8,3 +8,9 @@ export function countByHour(scrobbles: Scrobble[]): HourBucket[] {
   }
   return counts.map((count, hour) => ({ hour, count }));
 }
+
+/** The busiest hour, or `null` when there are no dated plays. */
+export function peakHour(buckets: HourBucket[]): HourBucket | null {
+  const peak = buckets.reduce<HourBucket | null>((best, b) => (!best || b.count > best.count ? b : best), null);
+  return peak && peak.count > 0 ? peak : null;
+}

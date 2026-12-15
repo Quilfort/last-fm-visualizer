@@ -3,6 +3,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useTransition } from "react";
 import type { PeriodOption } from "@/lib/scrobbles/types";
+import { buildHref } from "@/lib/url";
 
 interface PeriodSelectProps {
   options: PeriodOption[];
@@ -16,8 +17,8 @@ export function PeriodSelect({ options, value }: PeriodSelectProps) {
   const [isPending, startTransition] = useTransition();
 
   function handleChange(next: string) {
-    const query = next === "all" ? "" : `?period=${encodeURIComponent(next)}`;
-    startTransition(() => router.replace(`${pathname}${query}`, { scroll: false }));
+    // A new period starts again at page 1.
+    startTransition(() => router.push(buildHref(pathname, { period: next }), { scroll: false }));
   }
 
   return (

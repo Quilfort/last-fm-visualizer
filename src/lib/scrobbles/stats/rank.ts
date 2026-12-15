@@ -6,11 +6,12 @@ import type { RankedItem, RankSubject, Scrobble } from "../types";
  * `toSubject` says what a scrobble counts towards (return `null` to skip it).
  * Scrobbles with the same `key` are counted together; the label of the first
  * one seen is shown (scrobbles are newest first, so the latest spelling wins).
+ * Without a `limit` the full ranking is returned.
  */
 export function rankBy(
   scrobbles: Scrobble[],
   toSubject: (scrobble: Scrobble) => RankSubject | null,
-  limit: number,
+  limit?: number,
 ): RankedItem[] {
   const counts = new Map<string, RankSubject & { count: number }>();
 

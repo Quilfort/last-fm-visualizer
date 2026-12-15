@@ -6,23 +6,30 @@ interface RankedListProps {
   /** Unit shown in the accessible description of each count, e.g. "plays". */
   unit?: string;
   emptyMessage?: string;
+  /** Count that fills a whole bar. Defaults to the first item's count; pass the #1 count on later pages. */
+  maxCount?: number;
 }
 
 /**
  * A numbered list with a count per row and a bar showing each count relative
  * to the #1 item. Used for every "top X" list.
  */
-export function RankedList({ items, unit = "plays", emptyMessage = "No plays in this period." }: RankedListProps) {
+export function RankedList({
+  items,
+  unit = "plays",
+  emptyMessage = "No plays in this period.",
+  maxCount,
+}: RankedListProps) {
   if (items.length === 0) {
     return <p className="text-sm text-muted">{emptyMessage}</p>;
   }
 
-  const max = items[0].count;
+  const max = maxCount ?? items[0].count;
 
   return (
     <ol className="flex flex-col gap-3">
       {items.map((item) => (
-        <li key={item.key} className="grid grid-cols-[1.75rem_1fr_auto] items-center gap-x-3">
+        <li key={item.key} className="grid grid-cols-[2.5rem_1fr_auto] items-center gap-x-3">
           <span className="text-right text-sm tabular-nums text-muted">{item.rank}</span>
 
           <div className="min-w-0">
