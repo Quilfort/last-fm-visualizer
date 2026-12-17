@@ -34,7 +34,7 @@ export function periodLabel(period: Period): string {
 }
 
 /** The newest real play time, used as "now" so an older export still makes sense. */
-function latestPlay(scrobbles: Scrobble[]): number {
+export function latestPlay(scrobbles: Scrobble[]): number {
   let latest = 0;
   for (const { playedAt } of scrobbles) {
     if (playedAt && playedAt.getTime() > latest) latest = playedAt.getTime();

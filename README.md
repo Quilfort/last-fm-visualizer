@@ -18,10 +18,15 @@ The site has a sidebar with these sections:
 | **Songs** (`/songs`) | Every song, ranked by plays |
 | **Albums** (`/albums`) | Every album, ranked by plays |
 | **Special** (`/special`) | Time of day: plays per hour, and top artists and songs for morning (06–12), afternoon (12–18), evening (18–24) and night (00–06) |
+| **Artist** (`/artists/<name>`) | One artist: all-time rank, plays and share of your plays, first and last play, plays and rank per year, top songs, albums, when you listen (per hour and weekday), records (busiest day, longest streak), and the full list of songs or every play |
+| **Album** (`/albums/<artist>/<album>`) | The same for one album, with its share of the artist's plays and the songs on it |
+
+Click any artist, song or album name in a list to open its page (a song opens its artist).
 
 Every page has a **period filter**: all time, the last 12 months, or a single year. The
 choice is kept in the URL (`?period=2024`) and stays when you switch pages, so you can
-bookmark or share any view.
+bookmark or share any view. On artist and album pages the timeline over the years and the
+all-time rank always show your whole history; everything else follows the period.
 
 All times are in **UTC**, the same as the export.
 
@@ -93,6 +98,7 @@ The tests use small hand-made fixtures, so they don't need your own CSV.
 data/scrobbles/          your Last.fm CSV export (not publicly served)
 src/
   app/                   one folder per page: page.tsx (Home), artists/, songs/, albums/, special/
+                         artists/[artist]/ and albums/[artist]/[album]/ are the detail pages
                          layout.tsx holds the sidebar; loading.tsx is the skeleton
   components/
     layout/              Sidebar, NavLinks, PageHeader, and navigation.ts (the menu items)
@@ -100,17 +106,20 @@ src/
     charts/              Recharts wrappers (client components)
     filters/             PeriodSelect (client component, writes ?period=)
     dashboard/           page sections composed from ui/ and charts/, e.g. RankingOverview
+    detail/              sections of the artist and album pages, e.g. YearsCard, FullListCard
   lib/
     format.ts            number, date and hour formatting
     pagination.ts        paging a list and the pager's page numbers
-    url.ts               links that keep the period and page in the URL
+    url.ts               links that keep the period, page and list in the URL, and artist/album links
     scrobbles/
       load.ts            reads and caches the newest CSV (server-only)
       pageData.ts        what every page needs: the period and the scrobbles in it
+      detailData.ts      the plays of one artist or album, found by its URL name (server-only)
       parse.ts           CSV → Scrobble objects
       period.ts          period filter
       timeOfDay.ts       time slots and rankings per slot
-      stats/             rankBy (one engine for every ranking), summary, plays per hour
+      stats/             rankBy (one engine for every ranking), summary, plays per hour,
+                         detail.ts: per year, rank per year, first/last play, streaks, weekdays
 ```
 
 **Design principles**

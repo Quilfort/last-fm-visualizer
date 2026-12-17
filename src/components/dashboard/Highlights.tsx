@@ -1,7 +1,7 @@
 import { StatTile } from "@/components/ui/StatTile";
 import { formatHour, formatNumber } from "@/lib/format";
 import type { HourBucket, RankedItem } from "@/lib/scrobbles/types";
-import { buildHref } from "@/lib/url";
+import { albumHref, artistHref, buildHref } from "@/lib/url";
 
 interface HighlightsProps {
   topArtist?: RankedItem;
@@ -25,7 +25,7 @@ export function Highlights({ topArtist, topSong, topAlbum, peakHour, period }: H
         label="#1 artist"
         value={topArtist?.label ?? "–"}
         hint={topArtist && plays(topArtist)}
-        href={buildHref("/artists", { period })}
+        href={topArtist ? artistHref(topArtist.label, { period }) : buildHref("/artists", { period })}
       />
       <StatTile
         variant="text"
@@ -39,7 +39,9 @@ export function Highlights({ topArtist, topSong, topAlbum, peakHour, period }: H
         label="#1 album"
         value={topAlbum?.label ?? "–"}
         hint={topAlbum && `${topAlbum.sublabel} · ${plays(topAlbum)}`}
-        href={buildHref("/albums", { period })}
+        href={
+          topAlbum?.sublabel ? albumHref(topAlbum.sublabel, topAlbum.label, { period }) : buildHref("/albums", { period })
+        }
       />
       <StatTile
         variant="text"

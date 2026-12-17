@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { formatNumber } from "@/lib/format";
 import type { RankedItem } from "@/lib/scrobbles/types";
 
@@ -8,6 +9,8 @@ interface RankedListProps {
   emptyMessage?: string;
   /** Count that fills a whole bar. Defaults to the first item's count; pass the #1 count on later pages. */
   maxCount?: number;
+  /** Makes each label a link, e.g. to the artist's page. */
+  hrefFor?: (item: RankedItem) => string;
 }
 
 /**
@@ -19,6 +22,7 @@ export function RankedList({
   unit = "plays",
   emptyMessage = "No plays in this period.",
   maxCount,
+  hrefFor,
 }: RankedListProps) {
   if (items.length === 0) {
     return <p className="text-sm text-muted">{emptyMessage}</p>;
@@ -34,7 +38,13 @@ export function RankedList({
 
           <div className="min-w-0">
             <p className="truncate text-sm font-medium" title={item.label}>
-              {item.label}
+              {hrefFor ? (
+                <Link href={hrefFor(item)} className="hover:text-accent hover:underline">
+                  {item.label}
+                </Link>
+              ) : (
+                item.label
+              )}
             </p>
             {item.sublabel && (
               <p className="truncate text-xs text-muted" title={item.sublabel}>

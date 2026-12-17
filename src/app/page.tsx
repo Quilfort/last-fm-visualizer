@@ -8,7 +8,7 @@ import { countByHour, peakHour } from "@/lib/scrobbles/stats/byHour";
 import { summarize } from "@/lib/scrobbles/stats/summary";
 import { topAlbums, topArtists, topTracks } from "@/lib/scrobbles/stats/top";
 import { topArtistsByTimeOfDay } from "@/lib/scrobbles/timeOfDay";
-import { buildHref } from "@/lib/url";
+import { albumHref, artistHref, buildHref } from "@/lib/url";
 
 const PREVIEW_SIZE = 5;
 
@@ -40,15 +40,31 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
       />
 
       <div className="grid gap-6 lg:grid-cols-3">
-        <TopListCard title="Top artists" items={artists} viewAllHref={buildHref("/artists", { period })} />
-        <TopListCard title="Top songs" items={songs} viewAllHref={buildHref("/songs", { period })} />
-        <TopListCard title="Top albums" items={albums} viewAllHref={buildHref("/albums", { period })} />
+        <TopListCard
+          title="Top artists"
+          items={artists}
+          viewAllHref={buildHref("/artists", { period })}
+          hrefFor={(item) => artistHref(item.label, { period })}
+        />
+        <TopListCard
+          title="Top songs"
+          items={songs}
+          viewAllHref={buildHref("/songs", { period })}
+          hrefFor={(item) => artistHref(item.sublabel ?? "", { period })}
+        />
+        <TopListCard
+          title="Top albums"
+          items={albums}
+          viewAllHref={buildHref("/albums", { period })}
+          hrefFor={(item) => albumHref(item.sublabel ?? "", item.label, { period })}
+        />
       </div>
 
       <YourDay
         rankings={topArtistsByTimeOfDay(scrobbles, 1)}
         subtitle="Your favourite artist for every part of the day (UTC)"
         viewAllHref={buildHref("/special", { period })}
+        period={period}
       />
     </>
   );

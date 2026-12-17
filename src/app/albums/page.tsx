@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { parsePage } from "@/lib/pagination";
 import { getPeriodData } from "@/lib/scrobbles/pageData";
 import { topAlbums } from "@/lib/scrobbles/stats/top";
+import { albumHref } from "@/lib/url";
 
 export const metadata: Metadata = { title: "Albums" };
 
@@ -25,6 +26,7 @@ export default async function AlbumsPage({ searchParams }: PageProps<"/albums">)
         page={parsePage(params.page)}
         basePath="/albums"
         period={data.periodValue}
+        hrefFor={(item) => albumHref(item.sublabel ?? "", item.label, { period: data.periodValue })}
       />
     </>
   );
