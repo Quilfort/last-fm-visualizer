@@ -37,7 +37,9 @@ All times are in **UTC**, the same as the export.
    ```
 
    The file name doesn't matter. If there are several `.csv` files, the app uses the most
-   recently modified one, so to update your data you just drop in a new export.
+   recently modified one, so to update your data you drop in a new export and restart
+   the server (`npm run dev` or `npm start`). The CSV is read on the first page load
+   and kept in memory until the server stops.
 
 The CSV needs these columns (the export tool produces them):
 
