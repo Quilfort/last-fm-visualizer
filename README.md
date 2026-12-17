@@ -75,6 +75,10 @@ Open <http://localhost:3000>.
 build with `BASE_PATH=/last-fm-visualizer npm run build` and publish `out/`. Links and the
 demo download then include the base path.
 
+**GitHub Pages** is set up in `.github/workflows/deploy.yml`: every push to `main` runs the
+tests, builds with the right base path and publishes the site. Turn it on once under
+*Settings → Pages → Build and deployment → Source: GitHub Actions*.
+
 | Command | What it does |
 | --- | --- |
 | `npm run dev` | Start the dev server |
