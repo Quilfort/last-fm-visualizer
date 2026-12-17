@@ -8,8 +8,14 @@ import type { Scrobble } from "@/lib/scrobbles/types";
 /** Where the demo export is served from; `prebuild`/`predev` copy it there from `data/scrobbles/`. */
 const DEMO_URL = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/demo/scrobbles.csv`;
 
+/** What is happening while the data loads, for the loading screen. */
+export type LoadingStep =
+  | { step: "start" }
+  | { step: "download"; bytes: number }
+  | { step: "read" };
+
 export type ScrobblesState =
-  | { status: "loading" }
+  | ({ status: "loading" } & LoadingStep)
   | { status: "error"; message: string }
   | { status: "ready"; scrobbles: Scrobble[]; source: "demo" }
   | { status: "ready"; scrobbles: Scrobble[]; source: "upload"; fileName: string };
@@ -24,20 +30,50 @@ interface ScrobblesContextValue {
 
 const ScrobblesContext = createContext<ScrobblesContextValue | null>(null);
 
+/** How often the loading screen hears how far the download is. */
+const PROGRESS_INTERVAL_MS = 200;
+
+/** Reads a response body, reporting the bytes received so far now and then. */
+async function readWithProgress(response: Response, onProgress: (bytes: number) => void): Promise<string> {
+  if (!response.body) return response.text();
+  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+  const chunks: string[] = [];
+  let bytes = 0;
+  let lastReport = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    bytes += value.length; // characters, about the same as bytes for this mostly-ASCII file
+    if (performance.now() - lastReport > PROGRESS_INTERVAL_MS) {
+      lastReport = performance.now();
+      onProgress(bytes);
+    }
+  }
+  return chunks.join("");
+}
+
+/** Lets the browser paint the loading screen before a long, blocking step. */
+const nextPaint = () => new Promise((resolve) => setTimeout(resolve, 50));
+
 let demo: Promise<Scrobble[]> | null = null;
+let demoListener: ((step: LoadingStep) => void) | null = null;
 
 /** The demo export, fetched and parsed once per page load. */
-function loadDemo(): Promise<Scrobble[]> {
-  demo ??= fetch(DEMO_URL)
-    .then((response) => {
-      if (!response.ok) throw new Error(`The demo data could not be loaded (${response.status}).`);
-      return response.text();
-    })
-    .then(parseScrobblesCsv)
-    .catch((error) => {
-      demo = null; // allow a retry
-      throw error;
-    });
+function loadDemo(onStep: (step: LoadingStep) => void): Promise<Scrobble[]> {
+  demoListener = onStep;
+  const report = (step: LoadingStep) => demoListener?.(step);
+  demo ??= (async () => {
+    const response = await fetch(DEMO_URL);
+    if (!response.ok) throw new Error(`The demo data could not be loaded (${response.status}).`);
+    const csv = await readWithProgress(response, (bytes) => report({ step: "download", bytes }));
+    report({ step: "read" });
+    await nextPaint();
+    return parseScrobblesCsv(csv);
+  })().catch((error) => {
+    demo = null; // allow a retry
+    throw error;
+  });
   return demo;
 }
 
@@ -45,11 +81,12 @@ const errorMessage = (error: unknown) => (error instanceof Error ? error.message
 
 /** Loads the visitor's upload from this browser, or else the demo data, for every page. */
 export function ScrobblesProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<ScrobblesState>({ status: "loading" });
+  const [state, setState] = useState<ScrobblesState>({ status: "loading", step: "start" });
 
   const showDemo = useCallback(async () => {
     try {
-      setState({ status: "ready", source: "demo", scrobbles: await loadDemo() });
+      const scrobbles = await loadDemo((step) => setState({ status: "loading", ...step }));
+      setState({ status: "ready", source: "demo", scrobbles });
     } catch (error) {
       setState({ status: "error", message: errorMessage(error) });
     }
@@ -79,7 +116,7 @@ export function ScrobblesProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const resetToDemo = useCallback(async () => {
-    setState({ status: "loading" });
+    setState({ status: "loading", step: "start" });
     await clearUpload().catch(() => undefined);
     await showDemo();
   }, [showDemo]);

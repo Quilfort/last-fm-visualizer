@@ -1,12 +1,25 @@
 "use client";
 
-import { PageSkeleton } from "@/components/ui/PageSkeleton";
-import { useScrobbles } from "./ScrobblesProvider";
+import { MusicLoader } from "@/components/ui/MusicLoader";
+import { formatMegabytes } from "@/lib/format";
+import { useScrobbles, type LoadingStep } from "./ScrobblesProvider";
+
+function loaderText(step: LoadingStep): { title: string; detail?: string } {
+  switch (step.step) {
+    case "start":
+      return { title: "Loading your listening history" };
+    case "download":
+      return { title: "Loading the demo data", detail: `${formatMegabytes(step.bytes)} downloaded` };
+    case "read":
+      return { title: "Loading the demo data", detail: "Counting every play…" };
+  }
+}
 
 /** What a page shows while the scrobbles load, or why they could not be loaded. */
 export function DataStatus() {
   const { state, resetToDemo } = useScrobbles();
-  if (state.status !== "error") return <PageSkeleton />;
+  if (state.status === "loading") return <MusicLoader {...loaderText(state)} />;
+  if (state.status === "ready") return null;
 
   return (
     <div className="flex flex-col items-start gap-3">

@@ -1,4 +1,5 @@
 const numberFormat = new Intl.NumberFormat("nl-NL");
+const megabyteFormat = new Intl.NumberFormat("nl-NL", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const percentFormat = new Intl.NumberFormat("nl-NL", { style: "percent", maximumFractionDigits: 1 });
 const dateFormat = new Intl.DateTimeFormat("en-GB", {
   day: "numeric",
@@ -19,6 +20,11 @@ const monthFormat = new Intl.DateTimeFormat("en-GB", { month: "long", year: "num
 
 export function formatNumber(value: number): string {
   return numberFormat.format(value);
+}
+
+/** 12_400_000 bytes → "12,4 MB" */
+export function formatMegabytes(bytes: number): string {
+  return `${megabyteFormat.format(bytes / 1_000_000)} MB`;
 }
 
 /** 0.024 → "2,4%" */

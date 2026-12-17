@@ -60,7 +60,56 @@ body {
   mix-blend-mode: var(--overprint);
 }
 
-/* The one moment of motion: the #1's band is printed across on page load. */
+/*
+ * While the scrobbles load: equalizer bars bounce and pink notes rise over
+ * them. Only transform and opacity move, so the browser keeps animating on its
+ * own thread even while the page is busy reading a big CSV.
+ */
+@keyframes eq-bounce {
+  0%,
+  100% {
+    transform: scaleY(0.25);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes note-rise {
+  0% {
+    transform: translate(0, 0) rotate(-8deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--drift, 12px), -5rem) rotate(10deg);
+    opacity: 0;
+  }
+}
+
+.eq-bar {
+  transform-origin: bottom;
+  animation: eq-bounce var(--duration, 1s) ease-in-out var(--delay, 0s) infinite both;
+}
+
+.note-rise {
+  animation: note-rise 2.4s ease-out var(--delay, 0s) infinite both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eq-bar {
+    animation: none;
+    transform: scaleY(var(--rest, 0.6));
+  }
+  .note-rise {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+/* The #1's band is printed across on page load. */
 @keyframes print-band {
   from {
     transform: scaleX(0);
