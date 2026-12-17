@@ -9,14 +9,17 @@ interface CardProps {
   children: ReactNode;
 }
 
-/** A titled panel; the frame for every section of the dashboard. */
+/**
+ * A titled section of a page. It sits straight on the paper, without a box:
+ * the wide-set heading and the space around it mark where it starts.
+ */
 export function Card({ title, subtitle, action, className = "", children }: CardProps) {
   return (
-    <section className={`rounded-2xl border border-border bg-surface p-5 ${className}`}>
-      <header className="mb-4 flex items-start justify-between gap-4">
-        <div>
-          <h2 className="text-base font-semibold">{title}</h2>
-          {subtitle && <p className="text-sm text-muted">{subtitle}</p>}
+    <section className={`min-w-0 ${className}`}>
+      <header className="mb-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+        <div className="min-w-0">
+          <h2 className="text-xl font-extrabold tracking-tight font-stretch-[125%]">{title}</h2>
+          {subtitle && <p className="mt-0.5 max-w-[70ch] text-sm text-muted">{subtitle}</p>}
         </div>
         {action}
       </header>

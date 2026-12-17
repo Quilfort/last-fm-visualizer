@@ -21,13 +21,13 @@ export function ListeningPatternCard({ hours, weekdays, favouriteSlot }: Listeni
 
   return (
     <Card title="When you listen" subtitle={subtitle}>
-      <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
+      <div className="grid gap-8 lg:grid-cols-[2fr_1fr]">
         <div>
-          <h3 className="mb-2 text-sm font-semibold">Per hour (UTC)</h3>
+          <h3 className="mb-2 text-lg font-bold font-stretch-[112%]">Per hour (UTC)</h3>
           <HourlyChart data={hours} height={200} />
         </div>
         <div>
-          <h3 className="mb-2 text-sm font-semibold">Per weekday</h3>
+          <h3 className="mb-2 text-lg font-bold font-stretch-[112%]">Per weekday</h3>
           <CountBarChart data={weekdays.map(({ label, count }) => ({ label, count }))} height={200} />
         </div>
       </div>

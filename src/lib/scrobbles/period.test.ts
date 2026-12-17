@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { availableYears, filterByPeriod, parsePeriod } from "./period";
+import { availableYears, filterByPeriod, parsePeriod, periodPhrase } from "./period";
 import { scrobble } from "./testing";
 
 describe("parsePeriod", () => {
@@ -46,5 +46,13 @@ describe("availableYears", () => {
     ];
 
     expect(availableYears(plays)).toEqual([2024, 2020]);
+  });
+});
+
+describe("periodPhrase", () => {
+  it("finishes a sentence for every kind of period", () => {
+    expect(periodPhrase({ kind: "all" })).toBe("since your first scrobble");
+    expect(periodPhrase({ kind: "last12" })).toBe("in the last 12 months");
+    expect(periodPhrase({ kind: "year", year: 2024 })).toBe("in 2024");
   });
 });

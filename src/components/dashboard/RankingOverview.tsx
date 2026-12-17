@@ -34,7 +34,7 @@ export function RankingOverview({ ranking, noun, page, basePath, period, hrefFor
 
   return (
     <Card title={`All ${noun}`} subtitle={subtitle}>
-      <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-10">
         <RankedList items={current.items} maxCount={ranking[0]?.count} hrefFor={hrefFor} />
         <Pagination
           page={current.page}

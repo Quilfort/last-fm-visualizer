@@ -17,12 +17,12 @@ interface YourDayProps {
 export function YourDay({ rankings, subtitle, viewAllHref, period }: YourDayProps) {
   return (
     <Card title="Your day" subtitle={subtitle} action={<ViewAllLink href={viewAllHref} label="More" />}>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {rankings.map(({ slot, items: [top] }) => (
           <StatTile
             key={slot.id}
             variant="text"
-            label={`${slot.label} · ${formatHour(slot.startHour)}–${formatHour(slot.endHour % 24)}`}
+            label={`${slot.label}, ${formatHour(slot.startHour)}–${formatHour(slot.endHour % 24)}`}
             value={top?.label ?? "–"}
             hint={top && `${formatNumber(top.count)} plays`}
             href={top && artistHref(top.label, { period })}

@@ -9,7 +9,7 @@ on a CSV export of your scrobbles.
 
 ## Features
 
-The site has a sidebar with these sections:
+The site has a menu along the top with these sections:
 
 | Page | What you see |
 | --- | --- |
@@ -99,9 +99,9 @@ data/scrobbles/          your Last.fm CSV export (not publicly served)
 src/
   app/                   one folder per page: page.tsx (Home), artists/, songs/, albums/, special/
                          artists/[artist]/ and albums/[artist]/[album]/ are the detail pages
-                         layout.tsx holds the sidebar; loading.tsx is the skeleton
+                         layout.tsx holds the site header; loading.tsx is the skeleton
   components/
-    layout/              Sidebar, NavLinks, PageHeader, and navigation.ts (the menu items)
+    layout/              SiteHeader, NavLinks, PageHeader, and navigation.ts (the menu items)
     ui/                  generic building blocks: Card, StatTile, RankedList, Pagination, Icon
     charts/              Recharts wrappers (client components)
     filters/             PeriodSelect (client component, writes ?period=)

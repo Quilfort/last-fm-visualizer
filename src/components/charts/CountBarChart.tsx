@@ -1,6 +1,6 @@
 "use client";
 
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { formatNumber } from "@/lib/format";
 
 export interface BarDatum {
@@ -18,13 +18,15 @@ interface CountBarChartProps {
   labelInterval?: number | "preserveStartEnd";
 }
 
-/** Bar chart of play counts per category (hour, year, weekday...). */
+/** Bar chart of play counts per category (hour, year, weekday...). The highest bar is printed in pink. */
 export function CountBarChart({ data, height = 260, labelInterval = 0 }: CountBarChartProps) {
+  const peak = Math.max(0, ...data.map((d) => d.count));
+
   return (
     <div style={{ height }}>
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }} barCategoryGap={2}>
-          <CartesianGrid vertical={false} stroke="var(--border)" />
+          <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="2 4" />
           <XAxis
             dataKey="label"
             tick={{ fill: "var(--muted)", fontSize: 12 }}
@@ -41,20 +43,24 @@ export function CountBarChart({ data, height = 260, labelInterval = 0 }: CountBa
             allowDecimals={false}
           />
           <Tooltip
-            cursor={{ fill: "var(--track)" }}
+            cursor={{ fill: "var(--surface)" }}
             labelFormatter={(label, payload) => (payload?.[0]?.payload as BarDatum | undefined)?.tooltip ?? label}
             formatter={(value) => [formatNumber(Number(value)), "Plays"]}
             contentStyle={{
               background: "var(--surface)",
-              border: "1px solid var(--border)",
-              borderRadius: 8,
+              border: "none",
+              borderRadius: 0,
               color: "var(--foreground)",
               fontSize: 13,
             }}
             labelStyle={{ color: "var(--muted)" }}
             itemStyle={{ color: "var(--foreground)" }}
           />
-          <Bar dataKey="count" fill="var(--accent)" radius={[4, 4, 0, 0]} />
+          <Bar dataKey="count" fill="var(--accent)">
+            {data.map((d, i) => (
+              <Cell key={i} fill={peak > 0 && d.count === peak ? "var(--highlight)" : "var(--accent)"} />
+            ))}
+          </Bar>
         </BarChart>
       </ResponsiveContainer>
     </div>

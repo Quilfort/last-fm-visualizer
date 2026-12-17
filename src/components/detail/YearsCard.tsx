@@ -29,20 +29,24 @@ export function YearsCard({ years, bestYear, bestMonth, yearRanks, noun }: Years
   ].filter(Boolean);
 
   return (
-    <Card title="Over the years" subtitle={`All time, whatever the period filter · ${highlights.join(", ")}`}>
-      <div className="flex flex-col gap-5">
+    <Card title="Over the years" subtitle={`All time, whatever the period filter. ${highlights.join(", ")}.`}>
+      <div className="flex flex-col gap-8">
         <CountBarChart data={bars} height={220} labelInterval="preserveStartEnd" />
         <div>
-          <h3 className="mb-2 text-sm font-semibold">Position among your {noun}, per year</h3>
+          <h3 className="mb-3 text-lg font-bold font-stretch-[112%]">Position among your {noun}, per year</h3>
           <ul className="flex flex-wrap gap-2">
             {yearRanks.map(({ year, rank, count }) => (
               <li
                 key={year}
-                className="rounded-lg border border-border px-2.5 py-1.5 text-xs tabular-nums"
+                className="flex flex-col bg-surface px-2.5 pt-1 pb-1.5 tabular-nums"
                 title={rank ? `${formatNumber(count)} plays in ${year}` : `No plays in ${year}`}
               >
-                <span className="text-muted">{year}</span>{" "}
-                <span className={rank ? "font-semibold" : "text-muted"}>{rank ? `#${formatNumber(rank)}` : "–"}</span>
+                <span className="text-xs text-muted">{year}</span>
+                <span
+                  className={`text-2xl leading-none font-extrabold font-stretch-[62%] ${rank ? "text-highlight" : "text-muted"}`}
+                >
+                  {rank ? formatNumber(rank) : "–"}
+                </span>
               </li>
             ))}
           </ul>

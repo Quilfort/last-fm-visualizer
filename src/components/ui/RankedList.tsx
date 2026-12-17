@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import { formatNumber } from "@/lib/format";
 import type { RankedItem } from "@/lib/scrobbles/types";
 
@@ -14,8 +15,8 @@ interface RankedListProps {
 }
 
 /**
- * A numbered list with a count per row and a bar showing each count relative
- * to the #1 item. Used for every "top X" list.
+ * A chart: a narrow pink rank number, the name, and a blue bar showing each
+ * count relative to the #1 item. Used for every "top X" list.
  */
 export function RankedList({
   items,
@@ -29,15 +30,23 @@ export function RankedList({
   }
 
   const max = maxCount ?? items[0].count;
+  // Room for the widest rank on this list, so the names line up.
+  const rankWidth = `${Math.max(2, String(items[items.length - 1].rank).length) * 0.62 + 0.3}em`;
 
   return (
-    <ol className="flex flex-col gap-3">
+    <ol className="flex flex-col gap-3.5">
       {items.map((item) => (
-        <li key={item.key} className="grid grid-cols-[2.5rem_1fr_auto] items-center gap-x-3">
-          <span className="text-right text-sm tabular-nums text-muted">{item.rank}</span>
+        <li
+          key={item.key}
+          className="grid grid-cols-[var(--rank)_1fr_auto] items-start gap-x-3 text-2xl"
+          style={{ "--rank": rankWidth } as CSSProperties}
+        >
+          <span className="text-right leading-none font-extrabold tabular-nums text-highlight font-stretch-[62%]">
+            {item.rank}
+          </span>
 
-          <div className="min-w-0">
-            <p className="truncate text-sm font-medium" title={item.label}>
+          <div className="min-w-0 text-sm">
+            <p className="truncate leading-tight font-semibold" title={item.label}>
               {hrefFor ? (
                 <Link href={hrefFor(item)} className="hover:text-accent hover:underline">
                   {item.label}
@@ -47,19 +56,19 @@ export function RankedList({
               )}
             </p>
             {item.sublabel && (
-              <p className="truncate text-xs text-muted" title={item.sublabel}>
+              <p className="truncate text-muted" title={item.sublabel}>
                 {item.sublabel}
               </p>
             )}
-            <div className="mt-1 h-1 rounded-full bg-track" aria-hidden>
-              <div
-                className="h-1 rounded-full bg-accent"
-                style={{ width: `${(item.count / max) * 100}%` }}
-              />
+            <div className="mt-1.5 h-1.5 bg-track" aria-hidden>
+              <div className="h-full bg-accent" style={{ width: `${(item.count / max) * 100}%` }} />
             </div>
           </div>
 
-          <span className="text-sm tabular-nums" aria-label={`${formatNumber(item.count)} ${unit}`}>
+          <span
+            className="pt-px text-base leading-tight font-semibold tabular-nums font-stretch-[75%]"
+            aria-label={`${formatNumber(item.count)} ${unit}`}
+          >
             {formatNumber(item.count)}
           </span>
         </li>

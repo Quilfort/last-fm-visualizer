@@ -1,6 +1,6 @@
 import "server-only";
 import { loadScrobbles } from "./load";
-import { filterByPeriod, parsePeriod, periodLabel, periodOptions, periodToValue } from "./period";
+import { filterByPeriod, parsePeriod, periodLabel, periodOptions, periodPhrase, periodToValue } from "./period";
 import type { Period, PeriodOption, Scrobble } from "./types";
 
 export type SearchParams = Record<string, string | string[] | undefined>;
@@ -11,6 +11,8 @@ export interface PeriodData {
   periodValue: string;
   /** Human-readable name of the current period, e.g. "Last 12 months". */
   periodLabel: string;
+  /** The period as the end of a sentence, e.g. "in 2024". */
+  periodPhrase: string;
   periodOptions: PeriodOption[];
   /** The scrobbles inside the current period. */
   scrobbles: Scrobble[];
@@ -25,6 +27,7 @@ export async function getPeriodData(searchParams: SearchParams): Promise<PeriodD
     period,
     periodValue: periodToValue(period),
     periodLabel: periodLabel(period),
+    periodPhrase: periodPhrase(period),
     periodOptions: periodOptions(allScrobbles),
     scrobbles: filterByPeriod(allScrobbles, period),
   };

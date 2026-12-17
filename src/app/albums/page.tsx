@@ -16,7 +16,7 @@ export default async function AlbumsPage({ searchParams }: PageProps<"/albums">)
     <>
       <PageHeader
         title="Albums"
-        description={`Every album you listened to, ranked by plays · ${data.periodLabel}`}
+        description={`Every album you listened to ${data.periodPhrase}, ranked by plays.`}
         periodOptions={data.periodOptions}
         periodValue={data.periodValue}
       />

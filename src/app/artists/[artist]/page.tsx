@@ -8,6 +8,7 @@ import { RecordsCard } from "@/components/detail/RecordsCard";
 import { YearsCard } from "@/components/detail/YearsCard";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Card } from "@/components/ui/Card";
+import { ChartTopper } from "@/components/ui/ChartTopper";
 import { RankedList } from "@/components/ui/RankedList";
 import { StatTile } from "@/components/ui/StatTile";
 import { formatNumber, formatPercent } from "@/lib/format";
@@ -44,22 +45,25 @@ export default async function ArtistPage({ params, searchParams }: PageProps<"/a
   return (
     <>
       <PageHeader
-        title={name}
-        description={`Artist · ${data.periodLabel}`}
         periodOptions={data.periodOptions}
         periodValue={period}
         back={{ href: buildHref("/artists", { period }), label: "All artists" }}
       />
 
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-[repeat(auto-fit,minmax(10rem,1fr))]">
-        <StatTile
-          label="All-time rank"
-          value={stats.allTime ? `#${formatNumber(stats.allTime.rank)}` : "–"}
-          hint={stats.allTime && `${formatNumber(stats.allTime.count)} plays all time`}
+      {stats.allTime && (
+        <ChartTopper
+          as="h1"
+          rank={stats.allTime.rank}
+          caption={`All-time rank among your artists`}
+          name={name}
+          band={`${formatNumber(stats.allTime.count)} plays since your first scrobble`}
         />
+      )}
+
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-[repeat(auto-fit,minmax(10rem,1fr))]">
         {period !== "all" && (
           <StatTile
-            label={`Rank · ${data.periodLabel}`}
+            label={`Rank ${data.periodPhrase}`}
             value={stats.inPeriod ? `#${formatNumber(stats.inPeriod.rank)}` : "–"}
           />
         )}
@@ -79,9 +83,9 @@ export default async function ArtistPage({ params, searchParams }: PageProps<"/a
         noun="artists"
       />
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <TopListCard title="Top songs" subtitle={data.periodLabel} items={songs.slice(0, TOP_SONGS)} />
-        <Card title="Albums" subtitle={`${formatNumber(albums.length)} albums · ${data.periodLabel}`}>
+      <div className="grid gap-x-10 gap-y-14 lg:grid-cols-2">
+        <TopListCard title="Top songs" subtitle={`Most played ${data.periodPhrase}`} items={songs.slice(0, TOP_SONGS)} />
+        <Card title="Albums" subtitle={`${formatNumber(albums.length)} albums ${data.periodPhrase}`}>
           {/* Big artists have dozens of albums and singles: scroll instead of stretching the page. */}
           <div className="-mr-2 max-h-[28rem] overflow-y-auto pr-2">
             <RankedList

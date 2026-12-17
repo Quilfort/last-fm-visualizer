@@ -18,7 +18,7 @@ function streakHint(streak: Streak): string {
 export function RecordsCard({ busiestDay, longestStreak }: RecordsCardProps) {
   return (
     <Card title="Records" subtitle="Days in UTC">
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-3 sm:grid-cols-2">
         <StatTile
           label="Most plays in one day"
           value={busiestDay ? formatNumber(busiestDay.count) : "–"}

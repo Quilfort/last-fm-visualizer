@@ -5,7 +5,8 @@ import { Icon } from "@/components/ui/Icon";
 import type { PeriodOption } from "@/lib/scrobbles/types";
 
 interface PageHeaderProps {
-  title: string;
+  /** The page's h1. Leave out when a ChartTopper right below is the h1 (detail pages). */
+  title?: string;
   description?: ReactNode;
   periodOptions: PeriodOption[];
   periodValue: string;
@@ -16,19 +17,23 @@ interface PageHeaderProps {
 /** Title of a page plus the period filter, shared by every page. */
 export function PageHeader({ title, description, periodOptions, periodValue, back }: PageHeaderProps) {
   return (
-    <header className="flex flex-wrap items-end justify-between gap-4">
+    <header className="-mb-4 flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
         {back && (
           <Link
             href={back.href}
-            className="mb-2 flex w-fit items-center gap-1 text-sm text-muted hover:text-foreground"
+            className="flex w-fit items-center gap-1.5 text-sm font-semibold text-muted hover:text-foreground"
           >
             <Icon name="arrowLeft" className="size-4" />
             {back.label}
           </Link>
         )}
-        <h1 className="text-2xl font-semibold tracking-tight break-words">{title}</h1>
-        {description && <p className="mt-1 text-sm text-muted">{description}</p>}
+        {title && (
+          <h1 className="text-4xl leading-none font-black tracking-tight break-words font-stretch-[125%] sm:text-5xl">
+            {title}
+          </h1>
+        )}
+        {description && <p className="mt-2 max-w-[70ch] text-muted">{description}</p>}
       </div>
       <PeriodSelect options={periodOptions} value={periodValue} />
     </header>

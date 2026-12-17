@@ -16,7 +16,7 @@ export default async function SpecialPage({ searchParams }: PageProps<"/special"
     <>
       <PageHeader
         title="Special"
-        description={`When you listen, and to what · ${data.periodLabel}`}
+        description={`When you listen, and to what, ${data.periodPhrase}.`}
         periodOptions={data.periodOptions}
         periodValue={data.periodValue}
       />

@@ -1,24 +1,39 @@
 @import "tailwindcss";
 
+/*
+ * "Riso chart": two inks on paper, like a risograph-printed zine.
+ * Pink marks rank and the #1; blue carries bars and links. Where the two
+ * inks overlap (`.overprint`) they mix, as real riso ink does.
+ */
 :root {
-  --background: #f7f7f8;
-  --foreground: #191919;
-  --surface: #ffffff;
-  --border: #e4e4e7;
-  --muted: #666666;
-  --track: #f0f0f2;
-  --accent: #257de0;
+  --background: #f5f6f8; /* paper, cool so it never reads as cream */
+  --foreground: #1a1c2e; /* ink */
+  --surface: #e8ebf4; /* a light tint of blue ink, for small fact blocks */
+  --border: #c9d3df;
+  --muted: #565a70;
+  --track: #d5dbec; /* the empty part of a bar */
+  --accent: #3255a4; /* riso medium blue: has some red, so pink over it mixes to purple */
+  --highlight: #e0207f; /* riso fluorescent pink, for ranks and the #1 */
+  --on-accent: #f5f6f8;
+  --overprint: multiply;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0f0f10;
-    --foreground: #efefef;
-    --surface: #191919;
-    --border: #2c2c2e;
-    --muted: #9c9c9c;
-    --track: #262628;
-    --accent: #338ced;
+    --background: #161a33; /* deep blue paper */
+    --foreground: #eef0fa;
+    --surface: #1f2547;
+    --border: #343c6e;
+    --muted: #a3a7c2;
+    --track: #2a3260;
+    --accent: #7d9bea;
+    --highlight: #ff6ec0;
+    --on-accent: #161a33;
+    /*
+     * Multiply would sink the pink into the dark paper and screen washes the
+     * overlap out to white; hard-light keeps the pink and still mixes on the band.
+     */
+    --overprint: hard-light;
   }
 }
 
@@ -30,11 +45,43 @@
   --color-muted: var(--muted);
   --color-track: var(--track);
   --color-accent: var(--accent);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-highlight: var(--highlight);
+  --color-on-accent: var(--on-accent);
+  --font-sans: var(--font-archivo);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
+}
+
+/* Ink that mixes with the ink under it. Put it on the upper layer. */
+.overprint {
+  mix-blend-mode: var(--overprint);
+}
+
+/* The one moment of motion: the #1's band is printed across on page load. */
+@keyframes print-band {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.print-band {
+  transform-origin: left;
+  animation: print-band 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .print-band {
+    animation: none;
+  }
+}
+
+:focus-visible {
+  outline: 3px solid var(--highlight);
+  outline-offset: 2px;
 }

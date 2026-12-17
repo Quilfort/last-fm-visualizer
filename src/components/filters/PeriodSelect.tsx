@@ -28,7 +28,7 @@ export function PeriodSelect({ options, value }: PeriodSelectProps) {
         value={value}
         onChange={(event) => handleChange(event.target.value)}
         disabled={isPending}
-        className="rounded-lg border border-border bg-surface px-3 py-1.5 font-medium disabled:opacity-60"
+        className="border-b-4 border-accent bg-surface py-1.5 pr-2 pl-3 font-semibold disabled:opacity-60"
       >
         {options.map((option) => (
           <option key={option.value} value={option.value}>

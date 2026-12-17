@@ -3,6 +3,8 @@ import { SummaryTiles } from "@/components/dashboard/SummaryTiles";
 import { TopListCard } from "@/components/dashboard/TopListCard";
 import { YourDay } from "@/components/dashboard/YourDay";
 import { PageHeader } from "@/components/layout/PageHeader";
+import { ChartTopper } from "@/components/ui/ChartTopper";
+import { formatNumber } from "@/lib/format";
 import { getPeriodData } from "@/lib/scrobbles/pageData";
 import { countByHour, peakHour } from "@/lib/scrobbles/stats/byHour";
 import { summarize } from "@/lib/scrobbles/stats/summary";
@@ -14,32 +16,44 @@ const PREVIEW_SIZE = 5;
 
 export default async function HomePage({ searchParams }: PageProps<"/">) {
   const data = await getPeriodData(await searchParams);
-  const { scrobbles, periodValue: period, periodLabel } = data;
+  const { scrobbles, periodValue: period, periodPhrase } = data;
 
   const artists = topArtists(scrobbles, PREVIEW_SIZE);
   const songs = topTracks(scrobbles, PREVIEW_SIZE);
   const albums = topAlbums(scrobbles, PREVIEW_SIZE);
+  const [topArtist] = artists;
 
   return (
     <>
       <PageHeader
         title="Highlights"
-        description={`What you listened to most · ${periodLabel}`}
+        description={`What you listened to most, ${periodPhrase}.`}
         periodOptions={data.periodOptions}
         periodValue={period}
       />
 
+      {topArtist ? (
+        <ChartTopper
+          rank={1}
+          caption={`Most played artist, ${periodPhrase}`}
+          name={topArtist.label}
+          href={artistHref(topArtist.label, { period })}
+          band={`${formatNumber(topArtist.count)} plays`}
+        />
+      ) : (
+        <p className="text-lg text-muted">No plays in this period. Pick another period to see your stats.</p>
+      )}
+
       <SummaryTiles summary={summarize(scrobbles)} />
 
       <Highlights
-        topArtist={artists[0]}
         topSong={songs[0]}
         topAlbum={albums[0]}
         peakHour={peakHour(countByHour(scrobbles))}
         period={period}
       />
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid gap-x-10 gap-y-14 lg:grid-cols-3">
         <TopListCard
           title="Top artists"
           items={artists}

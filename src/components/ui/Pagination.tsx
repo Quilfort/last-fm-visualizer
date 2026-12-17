@@ -14,7 +14,7 @@ interface PaginationProps {
   scroll?: boolean;
 }
 
-const ITEM = "flex h-9 min-w-9 items-center justify-center rounded-lg px-2 text-sm tabular-nums";
+const ITEM = "flex h-9 min-w-9 items-center justify-center px-2 text-sm font-semibold tabular-nums";
 
 /** Previous / numbered / next page links. Renders nothing for a single page. */
 export function Pagination({ page, totalPages, hrefFor, scroll = true }: PaginationProps) {
@@ -35,7 +35,7 @@ export function Pagination({ page, totalPages, hrefFor, scroll = true }: Paginat
             href={hrefFor(p)}
             scroll={scroll}
             aria-current={p === page ? "page" : undefined}
-            className={`${ITEM} ${p === page ? "bg-accent font-semibold text-white" : "hover:bg-track"}`}
+            className={`${ITEM} ${p === page ? "border-b-4 border-highlight pt-1" : "hover:bg-surface"}`}
           >
             {p}
           </Link>
@@ -60,7 +60,7 @@ function PageArrow({
   const icon = <Icon name={direction === "previous" ? "arrowLeft" : "arrowRight"} className="size-4" />;
 
   return target ? (
-    <Link href={target} scroll={scroll} aria-label={label} className={`${ITEM} hover:bg-track`}>
+    <Link href={target} scroll={scroll} aria-label={label} className={`${ITEM} hover:bg-surface`}>
       {icon}
     </Link>
   ) : (

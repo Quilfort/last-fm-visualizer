@@ -1,11 +1,9 @@
 import Link from "next/link";
-import { Icon } from "./Icon";
 
 export function ViewAllLink({ href, label = "View all" }: { href: string; label?: string }) {
   return (
-    <Link href={href} className="flex shrink-0 items-center gap-1 text-sm font-medium text-accent hover:underline">
+    <Link href={href} className="shrink-0 text-sm font-semibold text-accent underline-offset-4 hover:underline">
       {label}
-      <Icon name="arrowRight" className="size-4" />
     </Link>
   );
 }

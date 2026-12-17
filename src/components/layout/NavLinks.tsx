@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { Icon } from "@/components/ui/Icon";
 import { buildHref } from "@/lib/url";
 import { isActive, NAV_ITEMS } from "./navigation";
 
@@ -15,7 +14,7 @@ export function NavLinks({ period }: NavLinksProps) {
   const pathname = usePathname();
 
   return (
-    <ul className="flex gap-1 lg:flex-col">
+    <ul className="flex gap-5">
       {NAV_ITEMS.map((item) => {
         const active = isActive(item, pathname);
         return (
@@ -23,11 +22,10 @@ export function NavLinks({ period }: NavLinksProps) {
             <Link
               href={buildHref(item.href, { period })}
               aria-current={active ? "page" : undefined}
-              className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-                active ? "bg-accent/15 text-accent" : "text-muted hover:bg-track hover:text-foreground"
+              className={`block border-b-4 py-3 text-sm font-semibold whitespace-nowrap ${
+                active ? "border-highlight text-foreground" : "border-transparent text-muted hover:text-foreground"
               }`}
             >
-              <Icon name={item.icon} />
               {item.label}
             </Link>
           </li>

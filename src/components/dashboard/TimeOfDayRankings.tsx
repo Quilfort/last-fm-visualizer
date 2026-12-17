@@ -16,12 +16,12 @@ interface TimeOfDayRankingsProps {
 export function TimeOfDayRankings({ title, subtitle, rankings, hrefFor }: TimeOfDayRankingsProps) {
   return (
     <Card title={title} subtitle={subtitle}>
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
         {rankings.map(({ slot, totalPlays, items }) => (
           <div key={slot.id}>
-            <h3 className="text-sm font-semibold">{slot.label}</h3>
-            <p className="mb-3 text-xs text-muted">
-              {formatHour(slot.startHour)}–{formatHour(slot.endHour % 24)} UTC · {formatNumber(totalPlays)} plays
+            <h3 className="text-lg font-bold font-stretch-[112%]">{slot.label}</h3>
+            <p className="mb-4 text-sm text-muted">
+              {formatHour(slot.startHour)}–{formatHour(slot.endHour % 24)} UTC, {formatNumber(totalPlays)} plays
             </p>
             <RankedList items={items} hrefFor={hrefFor} />
           </div>

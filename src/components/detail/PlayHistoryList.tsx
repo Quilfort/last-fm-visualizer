@@ -18,7 +18,7 @@ export function PlayHistoryList({ plays, albumHrefFor }: PlayHistoryListProps) {
     <ol className="flex flex-col divide-y divide-border">
       {plays.map((play, index) => (
         <li key={index} className="grid grid-cols-[9.5rem_1fr] gap-x-4 py-2 text-sm sm:grid-cols-[11rem_1fr]">
-          <span className="tabular-nums text-muted">
+          <span className="tabular-nums text-muted font-stretch-[87.5%]">
             {play.playedAt ? `${formatDateTime(play.playedAt)}` : "Unknown date"}
           </span>
           <div className="min-w-0">
@@ -26,7 +26,7 @@ export function PlayHistoryList({ plays, albumHrefFor }: PlayHistoryListProps) {
               {play.track}
             </p>
             {albumHrefFor && play.album && (
-              <p className="truncate text-xs text-muted" title={play.album}>
+              <p className="truncate text-muted" title={play.album}>
                 <Link href={albumHrefFor(play)} className="hover:text-accent hover:underline">
                   {play.album}
                 </Link>

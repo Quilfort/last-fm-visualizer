@@ -42,15 +42,15 @@ export function FullListCard({ list, page, songs, history, hrefFor, albumHrefFor
       : undefined;
 
   const tabs = (
-    <nav aria-label="List" className="flex gap-1 rounded-lg bg-track p-1 text-sm">
+    <nav aria-label="List" className="flex gap-5 text-sm">
       {TABS.map((tab) => (
         <Link
           key={tab.id}
           href={hrefFor(tab.id, 1)}
           scroll={false}
           aria-current={tab.id === list ? "page" : undefined}
-          className={`rounded-md px-3 py-1 font-medium ${
-            tab.id === list ? "bg-surface text-foreground shadow-sm" : "text-muted hover:text-foreground"
+          className={`block border-b-4 py-1 font-semibold ${
+            tab.id === list ? "border-highlight text-foreground" : "border-transparent text-muted hover:text-foreground"
           }`}
         >
           {tab.label}
@@ -61,7 +61,7 @@ export function FullListCard({ list, page, songs, history, hrefFor, albumHrefFor
 
   return (
     <Card title="Full list" subtitle={subtitle} action={tabs}>
-      <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-10">
         {list === "songs" ? (
           <RankedList items={songsPage.items} maxCount={songs[0]?.count} />
         ) : (

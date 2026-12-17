@@ -22,6 +22,18 @@ export function periodToValue(period: Period): string {
   }
 }
 
+/** The period as words that finish a sentence: "since your first scrobble", "in the last 12 months", "in 2024". */
+export function periodPhrase(period: Period): string {
+  switch (period.kind) {
+    case "all":
+      return "since your first scrobble";
+    case "last12":
+      return "in the last 12 months";
+    case "year":
+      return `in ${period.year}`;
+  }
+}
+
 export function periodLabel(period: Period): string {
   switch (period.kind) {
     case "all":

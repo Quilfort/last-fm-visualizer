@@ -8,6 +8,7 @@ import { ListeningPatternCard } from "@/components/detail/ListeningPatternCard";
 import { RecordsCard } from "@/components/detail/RecordsCard";
 import { YearsCard } from "@/components/detail/YearsCard";
 import { PageHeader } from "@/components/layout/PageHeader";
+import { ChartTopper } from "@/components/ui/ChartTopper";
 import { StatTile } from "@/components/ui/StatTile";
 import { formatNumber, formatPercent } from "@/lib/format";
 import { parsePage } from "@/lib/pagination";
@@ -45,30 +46,33 @@ export default async function AlbumPage({ params, searchParams }: PageProps<"/al
   return (
     <>
       <PageHeader
-        title={album}
-        description={
-          <>
-            Album by{" "}
-            <Link href={artistHref(artist, { period })} className="font-medium text-accent hover:underline">
-              {artist}
-            </Link>{" "}
-            · {data.periodLabel}
-          </>
-        }
         periodOptions={data.periodOptions}
         periodValue={period}
         back={{ href: buildHref("/albums", { period }), label: "All albums" }}
       />
 
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-[repeat(auto-fit,minmax(10rem,1fr))]">
-        <StatTile
-          label="All-time rank"
-          value={stats.allTime ? `#${formatNumber(stats.allTime.rank)}` : "–"}
-          hint={stats.allTime && `${formatNumber(stats.allTime.count)} plays all time`}
+      {stats.allTime && (
+        <ChartTopper
+          as="h1"
+          rank={stats.allTime.rank}
+          caption={`All-time rank among your albums`}
+          name={album}
+          byline={
+            <>
+              by{" "}
+              <Link href={artistHref(artist, { period })} className="text-accent hover:underline">
+                {artist}
+              </Link>
+            </>
+          }
+          band={`${formatNumber(stats.allTime.count)} plays since your first scrobble`}
         />
+      )}
+
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-[repeat(auto-fit,minmax(10rem,1fr))]">
         {period !== "all" && (
           <StatTile
-            label={`Rank · ${data.periodLabel}`}
+            label={`Rank ${data.periodPhrase}`}
             value={stats.inPeriod ? `#${formatNumber(stats.inPeriod.rank)}` : "–"}
           />
         )}
@@ -91,8 +95,8 @@ export default async function AlbumPage({ params, searchParams }: PageProps<"/al
         noun="albums"
       />
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <TopListCard title="Top songs" subtitle={data.periodLabel} items={songs.slice(0, TOP_SONGS)} />
+      <div className="grid gap-x-10 gap-y-14 lg:grid-cols-2">
+        <TopListCard title="Top songs" subtitle={`Most played ${data.periodPhrase}`} items={songs.slice(0, TOP_SONGS)} />
         <RecordsCard busiestDay={stats.busiestDay} longestStreak={stats.longestStreak} />
       </div>
 

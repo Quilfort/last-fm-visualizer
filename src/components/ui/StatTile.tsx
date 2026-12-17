@@ -10,23 +10,25 @@ interface StatTileProps {
   variant?: "number" | "text";
 }
 
-const TILE = "block rounded-2xl border border-border bg-surface p-5";
+const TILE = "block bg-surface px-4 pt-3 pb-4";
 
-/** A single headline value with a label: a figure, or a name like "#1 artist". */
+/** A single fact on a tint of blue ink: a figure, or a name like the #1 song. */
 export function StatTile({ label, value, hint, href, variant = "number" }: StatTileProps) {
   const content = (
     <>
       <p className="text-sm text-muted">{label}</p>
       <p
-        className={`mt-1 truncate font-semibold tracking-tight ${
-          variant === "number" ? "text-3xl tabular-nums" : "text-xl"
+        className={`mt-1 truncate font-bold ${href ? "group-hover:text-accent" : ""} ${
+          variant === "number"
+            ? "text-4xl leading-none tabular-nums font-stretch-[62%]"
+            : "text-lg leading-snug tracking-tight font-stretch-[112%]"
         }`}
         title={value}
       >
         {value}
       </p>
       {hint && (
-        <p className="mt-1 truncate text-xs text-muted" title={hint}>
+        <p className="mt-1 truncate text-sm text-muted" title={hint}>
           {hint}
         </p>
       )}
@@ -34,7 +36,7 @@ export function StatTile({ label, value, hint, href, variant = "number" }: StatT
   );
 
   return href ? (
-    <Link href={href} className={`${TILE} transition-colors hover:border-accent`}>
+    <Link href={href} className={`${TILE} group hover:bg-track`}>
       {content}
     </Link>
   ) : (
