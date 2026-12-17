@@ -1,8 +1,10 @@
 # Last.fm Visualizer
 
 A personal website for your Last.fm listening history: highlights, full rankings of
-your artists, songs and albums, and when you listen to what. Everything runs locally
-on a CSV export of your scrobbles.
+your artists, songs and albums, and when you listen to what, from a CSV export of your
+scrobbles. It is a static site: the CSV is read and every stat is computed in your
+browser, so it can be hosted anywhere (GitHub Pages too) and visitors can upload their own
+export.
 
 > 🤖 This project was built with [Claude Code](https://claude.com/claude-code), from
 > the plan and the code to the unit tests.
@@ -18,8 +20,9 @@ The site has a menu along the top with these sections:
 | **Songs** (`/songs`) | Every song, ranked by plays |
 | **Albums** (`/albums`) | Every album, ranked by plays |
 | **Special** (`/special`) | Time of day: plays per hour, and top artists and songs for morning (06–12), afternoon (12–18), evening (18–24) and night (00–06) |
-| **Artist** (`/artists/<name>`) | One artist: all-time rank, plays and share of your plays, first and last play, plays and rank per year, top songs, albums, when you listen (per hour and weekday), records (busiest day, longest streak), and the full list of songs or every play |
-| **Album** (`/albums/<artist>/<album>`) | The same for one album, with its share of the artist's plays and the songs on it |
+| **Artist** (`/artist?name=<name>`) | One artist: all-time rank, plays and share of your plays, first and last play, plays and rank per year, top songs, albums, when you listen (per hour and weekday), records (busiest day, longest streak), and the full list of songs or every play |
+| **Album** (`/album?artist=<artist>&album=<album>`) | The same for one album, with its share of the artist's plays and the songs on it |
+| **Upload own data** (`/upload`) | How to get your export, and a file picker that loads it |
 
 Click any artist, song or album name in a list to open its page (a song opens its artist).
 
@@ -34,28 +37,28 @@ All times are in **UTC**, the same as the export.
 
 1. Go to **<https://mainstream.ghan.nl/export.html>**. This is a free third-party tool
    (not part of this project) that exports your full Last.fm history.
-2. Enter your Last.fm username and export your scrobbles as **CSV**.
-3. Put the CSV file in this folder:
+2. Enter your Last.fm username, choose **Scrobbles** under *Select Type*, and export
+   as **CSV**.
+3. Then either:
+   - **Upload it on the site:** click **Upload own data** in the header and pick the file.
+     It is parsed in your browser and kept there (IndexedDB), so it survives a reload
+     and is never sent to a server. **Back to demo** in the header forgets it again.
+   - **Make it the demo data:** put it in `data/scrobbles/`. Before `npm run dev` and
+     `npm run build`, `scripts/copy-demo.mjs` copies the most recently modified `.csv`
+     there to `public/demo/scrobbles.csv`. Visitors who have not uploaded anything see
+     this file. Restart the dev server after you add a new export.
 
-   ```
-   data/scrobbles/
-   ```
-
-   The file name doesn't matter. If there are several `.csv` files, the app uses the most
-   recently modified one, so to update your data you drop in a new export and restart
-   the server (`npm run dev` or `npm start`). The CSV is read on the first page load
-   and kept in memory until the server stops.
-
-The CSV needs these columns (the export tool produces them):
+Line 1 of the CSV must be exactly this (the export tool writes it); any other file is
+refused:
 
 ```
 uts,utc_time,artist,artist_mbid,album,album_mbid,track,track_mbid
 ```
 
-> **Privacy:** `data/` is deliberately *not* inside `public/`, so your history is never
-> served as a downloadable file. The server reads the CSV and only sends the computed
-> stats to the browser. If you fork this repository publicly, consider adding
-> `data/scrobbles/*.csv` to `.gitignore` so you don't publish your listening history.
+> **Privacy:** the demo file is served with the site, so anyone who opens it can download
+> it. And `data/scrobbles/` is committed, so a public repository publishes it too. If you
+> don't want that, leave `data/scrobbles/` empty (or ignore it in git): the site then
+> shows only uploaded data. Uploaded files never leave the visitor's browser.
 
 ## 2. Run it
 
@@ -68,10 +71,14 @@ npm run dev
 
 Open <http://localhost:3000>.
 
+**Hosting on a sub-path** (e.g. GitHub Pages at `https://<user>.github.io/last-fm-visualizer/`):
+build with `BASE_PATH=/last-fm-visualizer npm run build` and publish `out/`. Links and the
+demo download then include the base path.
+
 | Command | What it does |
 | --- | --- |
 | `npm run dev` | Start the dev server |
-| `npm run build` / `npm start` | Production build and server |
+| `npm run build` | Static export to `out/`; serve that folder with any static web server |
 | `npm run lint` | ESLint |
 | `npm test` | Run the unit tests once |
 | `npm run test:watch` | Run the unit tests in watch mode |
@@ -81,7 +88,8 @@ Open <http://localhost:3000>.
 The data logic is covered by unit tests with [Vitest](https://vitest.dev). They sit next
 to the code as `*.test.ts` and cover:
 
-- CSV parsing: quoted fields with commas, placeholder 1970 timestamps, empty rows
+- CSV parsing: quoted fields with commas, placeholder 1970 timestamps, empty rows, and the
+  header check of uploads
 - Rankings: ordering, ties, case-insensitive grouping, songs and albums per artist
 - Period filtering: all time, a year, and the last 12 months
 - Time of day: hour boundaries, full coverage of all 24 hours, rankings per time slot, busiest hour
@@ -95,14 +103,16 @@ The tests use small hand-made fixtures, so they don't need your own CSV.
 [Recharts](https://recharts.org).
 
 ```
-data/scrobbles/          your Last.fm CSV export (not publicly served)
+data/scrobbles/          your Last.fm CSV export, copied to public/demo/ as the demo data
+scripts/copy-demo.mjs    does that copy before dev and build
 src/
-  app/                   one folder per page: page.tsx (Home), artists/, songs/, albums/, special/
-                         artists/[artist]/ and albums/[artist]/[album]/ are the detail pages
-                         layout.tsx holds the site header; loading.tsx is the skeleton
+  app/                   one folder per page: page.tsx (Home), artists/, songs/, albums/, special/,
+                         artist/ and album/ (detail pages), upload/. Each page.tsx renders a
+                         client *View.tsx next to it. layout.tsx holds the provider and header
   components/
-    layout/              SiteHeader, NavLinks, PageHeader, and navigation.ts (the menu items)
-    ui/                  generic building blocks: Card, StatTile, RankedList, Pagination, Icon
+    data/                ScrobblesProvider (upload or demo), usePeriodView, DataStatus, DocumentTitle
+    layout/              SiteHeader, NavLinks, DataSourceBadge, PageHeader, navigation.ts (the menu)
+    ui/                  generic building blocks: Card, StatTile, RankedList, Pagination, Icon, PageSkeleton
     charts/              Recharts wrappers (client components)
     filters/             PeriodSelect (client component, writes ?period=)
     dashboard/           page sections composed from ui/ and charts/, e.g. RankingOverview
@@ -112,10 +122,11 @@ src/
     pagination.ts        paging a list and the pager's page numbers
     url.ts               links that keep the period, page and list in the URL, and artist/album links
     scrobbles/
-      load.ts            reads and caches the newest CSV (server-only)
+      store.ts           keeps an upload in the browser (IndexedDB)
+      readExport.ts      checks line 1 of an uploaded file, then parses it
       pageData.ts        what every page needs: the period and the scrobbles in it
-      detailData.ts      the plays of one artist or album, found by its URL name (server-only)
-      parse.ts           CSV → Scrobble objects
+      detailData.ts      the plays of one artist or album, found by name
+      parse.ts           CSV → Scrobble objects, and the header check
       period.ts          period filter
       timeOfDay.ts       time slots and rankings per slot
       stats/             rankBy (one engine for every ranking), summary, plays per hour,
@@ -125,14 +136,14 @@ src/
 **Design principles**
 
 - All calculations are pure functions in `src/lib`: data in, result out. Components only render.
-- Every page follows the same pattern: `getPeriodData(searchParams)`, then a `PageHeader`,
-  then sections. Adding a page means a folder in `src/app` and one line in
+- Every page follows the same pattern: `usePeriodView()` (the loaded scrobbles, the period
+  and the plays in it), then a `PageHeader`, then sections. Adding a page means a folder in `src/app` and one line in
   `components/layout/navigation.ts`.
 - Every "top X" list uses one function, `rankBy(scrobbles, toSubject, limit)`. A new
   question is usually *filter first, then rank*. For example, top artists in the morning is
   `topArtists(filterByHours(scrobbles, 6, 12))`.
-- The CSV is parsed once per server process and kept in memory. Each request only filters
-  and counts.
+- The CSV is parsed once per page load (a 30 MB export takes about two seconds) and kept
+  in memory. Moving between pages only filters and counts.
 - Data issues are handled in one place: plays with a placeholder 1970 timestamp count toward
   "all time" but are skipped in year filters and hour-based stats. Artists, tracks and
   albums are grouped by name, case-insensitively (MusicBrainz IDs are often missing).

@@ -20,6 +20,9 @@
 # production
 /build
 
+# demo data, copied from data/scrobbles/ by scripts/copy-demo.mjs
+/public/demo/
+
 # misc
 .DS_Store
 *.pem

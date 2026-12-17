@@ -1,5 +1,3 @@
-import "server-only";
-import { loadScrobbles } from "./load";
 import { filterByPeriod, parsePeriod, periodLabel, periodOptions, periodPhrase, periodToValue } from "./period";
 import type { Period, PeriodOption, Scrobble } from "./types";
 
@@ -19,9 +17,8 @@ export interface PeriodData {
 }
 
 /** What every page needs: the chosen period and the scrobbles inside it. */
-export async function getPeriodData(searchParams: SearchParams): Promise<PeriodData> {
+export function buildPeriodData(allScrobbles: Scrobble[], searchParams: SearchParams): PeriodData {
   const period = parsePeriod(searchParams.period);
-  const allScrobbles = await loadScrobbles();
 
   return {
     period,

@@ -14,6 +14,12 @@ describe("isActive", () => {
     expect(isActive(item("/artists"), "/artists/bon-iver")).toBe(true);
   });
 
+  it("marks Artists and Albums on their detail pages", () => {
+    expect(isActive(item("/artists"), "/artist")).toBe(true);
+    expect(isActive(item("/albums"), "/album")).toBe(true);
+    expect(isActive(item("/artists"), "/album")).toBe(false);
+  });
+
   it("does not match a section that merely starts with the same letters", () => {
     expect(isActive(item("/albums"), "/albums-extra")).toBe(false);
   });

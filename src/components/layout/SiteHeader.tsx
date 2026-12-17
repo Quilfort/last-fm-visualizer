@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { DataSourceBadge } from "./DataSourceBadge";
 import { NavLinks, NavLinksWithPeriod } from "./NavLinks";
 
 /** Site name and navigation, in a bar along the top of every page. */
@@ -16,6 +17,9 @@ export function SiteHeader() {
             <NavLinksWithPeriod />
           </Suspense>
         </nav>
+        <div className="ml-auto min-w-0">
+          <DataSourceBadge />
+        </div>
       </div>
     </header>
   );

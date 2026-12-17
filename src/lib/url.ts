@@ -10,9 +10,16 @@ export interface ViewParams {
   list?: DetailList;
 }
 
-/** Builds a link to a page while keeping the view state (period, page, list) in the URL. */
-export function buildHref(pathname: string, { period, page, list }: ViewParams = {}): string {
-  const params = new URLSearchParams();
+/**
+ * Builds a link to a page while keeping the view state (period, page, list) in
+ * the URL. `names` go first in the query, e.g. the artist of a detail page.
+ */
+export function buildHref(
+  pathname: string,
+  { period, page, list }: ViewParams = {},
+  names: Record<string, string> = {},
+): string {
+  const params = new URLSearchParams(names);
   if (period && period !== "all") params.set("period", period);
   if (list && list !== "songs") params.set("list", list);
   if (page && page > 1) params.set("page", String(page));
@@ -21,22 +28,19 @@ export function buildHref(pathname: string, { period, page, list }: ViewParams =
   return query ? `${pathname}?${query}` : pathname;
 }
 
-/**
- * A name as one URL path segment. Dots are encoded too, so names like "." or
- * ".." stay a segment instead of being read as "this/parent folder".
- */
-export function toSegment(name: string): string {
-  return encodeURIComponent(name).replaceAll(".", "%2E");
-}
-
 /** Link to the page of an artist. */
 export function artistHref(artist: string, view?: ViewParams): string {
-  return buildHref(`/artists/${toSegment(artist)}`, view);
+  return buildHref("/artist", view, { name: artist });
 }
 
 /** Link to the page of an album; the artist is part of the URL because albums are grouped per artist. */
 export function albumHref(artist: string, album: string, view?: ViewParams): string {
-  return buildHref(`/albums/${toSegment(artist)}/${toSegment(album)}`, view);
+  return buildHref("/album", view, { artist, album });
+}
+
+/** The first value of a search param, or "" when it is missing. */
+export function firstParam(value: string | string[] | undefined): string {
+  return (Array.isArray(value) ? value[0] : value) ?? "";
 }
 
 /** Turns a `?list=` value into a DetailList; anything unknown means "songs". */

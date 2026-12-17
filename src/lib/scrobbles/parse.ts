@@ -38,3 +38,28 @@ export function parseScrobblesCsv(csv: string): Scrobble[] {
   const { data } = Papa.parse<CsvRow>(csv, { header: true, skipEmptyLines: true });
   return data.filter((row) => row.artist && row.track).map(toScrobble);
 }
+
+/** The columns line 1 of a Last.fm scrobbles export must have, in this order. */
+export const EXPECTED_COLUMNS = [
+  "uts",
+  "utc_time",
+  "artist",
+  "artist_mbid",
+  "album",
+  "album_mbid",
+  "track",
+  "track_mbid",
+] as const;
+
+export const EXPECTED_HEADER = EXPECTED_COLUMNS.join(",");
+
+/**
+ * Whether the start of a file is the header of a scrobbles export. Only the
+ * first line counts; a BOM, a Windows line ending and quotes around the
+ * column names are allowed.
+ */
+export function isValidHeader(text: string): boolean {
+  const firstLine = text.replace(/^﻿/, "").split(/\r?\n/, 1)[0];
+  const columns = firstLine.split(",").map((column) => column.trim().replace(/^"(.*)"$/, "$1"));
+  return columns.length === EXPECTED_COLUMNS.length && columns.every((column, i) => column === EXPECTED_COLUMNS[i]);
+}

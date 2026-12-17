@@ -1,6 +1,4 @@
-import "server-only";
-import { loadScrobbles } from "./load";
-import { getPeriodData, type PeriodData, type SearchParams } from "./pageData";
+import { buildPeriodData, type PeriodData, type SearchParams } from "./pageData";
 import { filterByPeriod } from "./period";
 import { filterByAlbum, filterByArtist } from "./stats/detail";
 import type { Scrobble } from "./types";
@@ -14,43 +12,23 @@ export interface SubjectData extends PeriodData {
   subjectInPeriod: Scrobble[];
 }
 
-/**
- * The name from a URL segment. Next.js hands route params over still
- * percent-encoded, so "AC%2FDC" becomes "AC/DC" here.
- */
-export function fromSegment(segment: string): string {
-  try {
-    return decodeURIComponent(segment);
-  } catch {
-    return segment; // not valid percent-encoding: take it as written
-  }
-}
-
-async function withPeriod(
-  searchParams: SearchParams,
-  select: (all: Scrobble[]) => Scrobble[],
-): Promise<SubjectData | null> {
-  const all = await loadScrobbles();
-  const subjectAll = select(all);
+function withPeriod(all: Scrobble[], subjectAll: Scrobble[], searchParams: SearchParams): SubjectData | null {
   if (subjectAll.length === 0) return null;
-
-  const data = await getPeriodData(searchParams);
+  const data = buildPeriodData(all, searchParams);
   return { ...data, all, subjectAll, subjectInPeriod: filterByPeriod(subjectAll, data.period) };
 }
 
-/** The plays of an artist (by URL segment) plus the period data, or null when it was never played. */
-export function getArtistData(artistSegment: string, searchParams: SearchParams = {}): Promise<SubjectData | null> {
-  const artist = fromSegment(artistSegment);
-  return withPeriod(searchParams, (all) => filterByArtist(all, artist));
+/** The plays of an artist plus the period data, or null when it was never played. */
+export function artistData(all: Scrobble[], artist: string, searchParams: SearchParams = {}): SubjectData | null {
+  return withPeriod(all, filterByArtist(all, artist), searchParams);
 }
 
-/** The plays of an album (by URL segments) plus the period data, or null when it was never played. */
-export function getAlbumData(
-  artistSegment: string,
-  albumSegment: string,
+/** The plays of an album plus the period data, or null when it was never played. */
+export function albumData(
+  all: Scrobble[],
+  artist: string,
+  album: string,
   searchParams: SearchParams = {},
-): Promise<SubjectData | null> {
-  const artist = fromSegment(artistSegment);
-  const album = fromSegment(albumSegment);
-  return withPeriod(searchParams, (all) => filterByAlbum(all, artist, album));
+): SubjectData | null {
+  return withPeriod(all, filterByAlbum(all, artist, album), searchParams);
 }
