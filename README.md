@@ -19,7 +19,7 @@ The site has a menu along the top with these sections:
 | **Artists** (`/artists`) | Every artist you listened to, ranked by plays, 50 per page |
 | **Songs** (`/songs`) | Every song, ranked by plays |
 | **Albums** (`/albums`) | Every album, ranked by plays |
-| **Special** (`/special`) | Time of day: plays per hour, and top artists and songs for morning (06–12), afternoon (12–18), evening (18–24) and night (00–06) |
+| **Special** (`/special`) | Four views, chosen with a dropdown. **Time of day**: plays per hour, and top artists and songs for morning (06–12), afternoon (12–18), evening (18–24) and night (00–06). **Consistency**: artists by the share of months, since your first play, in which you played them. **Forgotten favourites**: artists with 100 plays or more, but none in the last year. **Records**: busiest day, longest streak, song on repeat, milestones and comebacks |
 | **Artist** (`/artist?name=<name>`) | One artist: all-time rank, plays and share of your plays, first and last play, plays and rank per year, top songs, albums, when you listen (per hour and weekday), records (busiest day, longest streak), and the full list of songs or every play |
 | **Album** (`/album?artist=<artist>&album=<album>`) | The same for one album, with its share of the artist's plays and the songs on it |
 | **Upload own data** (`/upload`) | How to get your export, and a file picker that loads it |
@@ -29,7 +29,8 @@ Click any artist, song or album name in a list to open its page (a song opens it
 Every page has a **period filter**: all time, the last 12 months, or a single year. The
 choice is kept in the URL (`?period=2024`) and stays when you switch pages, so you can
 bookmark or share any view. On artist and album pages the timeline over the years and the
-all-time rank always show your whole history; everything else follows the period.
+all-time rank always show your whole history, and so do Consistency and Forgotten
+favourites on the Special page; everything else follows the period.
 
 All times are in **UTC**, the same as the export.
 
@@ -95,9 +96,11 @@ to the code as `*.test.ts` and cover:
 - CSV parsing: quoted fields with commas, placeholder 1970 timestamps, empty rows, and the
   header check of uploads
 - Rankings: ordering, ties, case-insensitive grouping, songs and albums per artist
-- Period filtering: all time, a year, and the last 12 months
+- Period filtering: all time, a year, and the last 12 months, also for one artist or album
+- Consistent and forgotten artists: thresholds, month boundaries, ties, merged spellings
+- Records: songs on repeat, milestones and comebacks, for all time and within a period
 - Time of day: hour boundaries, full coverage of all 24 hours, rankings per time slot, busiest hour
-- Paging and links: page numbers, the pager window, URLs that keep the period, the active menu item
+- Paging and links: page numbers, the pager window, URLs that keep the period, changing one filter without losing the rest, the active menu item
 
 The tests use small hand-made fixtures, so they don't need your own CSV.
 
@@ -118,13 +121,14 @@ src/
     layout/              SiteHeader, NavLinks, DataSourceBadge, PageHeader, navigation.ts (the menu)
     ui/                  generic building blocks: Card, StatTile, RankedList, Pagination, Icon, PageSkeleton
     charts/              Recharts wrappers (client components)
-    filters/             PeriodSelect (client component, writes ?period=)
+    filters/             PeriodSelect (?period=) and ShowSelect (?show=), client components
+    special/             the views of the Special page, e.g. ConsistencySection
     dashboard/           page sections composed from ui/ and charts/, e.g. RankingOverview
     detail/              sections of the artist and album pages, e.g. YearsCard, FullListCard
   lib/
     format.ts            number, date and hour formatting
     pagination.ts        paging a list and the pager's page numbers
-    url.ts               links that keep the period, page and list in the URL, and artist/album links
+    url.ts               links that keep the period, page, list and view in the URL, and artist/album links
     scrobbles/
       store.ts           keeps an upload in the browser (IndexedDB)
       readExport.ts      checks line 1 of an uploaded file, then parses it
@@ -134,7 +138,9 @@ src/
       period.ts          period filter
       timeOfDay.ts       time slots and rankings per slot
       stats/             rankBy (one engine for every ranking), summary, plays per hour,
-                         detail.ts: per year, rank per year, first/last play, streaks, weekdays
+                         detail.ts: per year, rank per year, first/last play, streaks, weekdays,
+                         loyalty.ts: consistent and forgotten artists,
+                         records.ts: song on repeat, milestones, comebacks
 ```
 
 **Design principles**

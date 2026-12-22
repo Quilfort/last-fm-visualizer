@@ -31,6 +31,7 @@ Conventions this code relies on:
 - **Linting.** `next lint` was removed. `npm run lint` runs `eslint` directly with the flat config in `eslint.config.mjs`.
 - **Middleware is `proxy`.** If request interception is ever needed, create `src/proxy.ts` that exports a `proxy` function. The `middleware.ts` name is deprecated, and `proxy` always runs on Node.js, never on the edge runtime.
 - **Static export.** `output: "export"` in `next.config.ts`: no Route Handlers that read the request, Server Actions, cookies, rewrites, redirects, proxy or dynamic routes without `generateStaticParams`. Data is loaded in the browser (see CLAUDE.md). `next start` does not apply; serve `out/`.
+- **Icons.** `icon.svg`, `icon.ico` and `apple-icon.png` in `src/app/` get their `<link>` tags, base path included, from Next.js. Don't rename the `.ico` to `favicon.ico`: in the static export the home page then has no link to it (seen in 16.5.1), and on GitHub Pages a browser won't find it by itself under the sub-path.
 - **Caching.** Cache Components / `"use cache"` are not enabled. Don't turn them on (or the React Compiler) unless the task asks for it.
 
 Checks before finishing a change: `npm run lint`, `npm test`, `npx next build`.
