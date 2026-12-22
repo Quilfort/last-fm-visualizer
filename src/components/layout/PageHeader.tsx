@@ -8,14 +8,17 @@ interface PageHeaderProps {
   /** The page's h1. Leave out when a ChartTopper right below is the h1 (detail pages). */
   title?: string;
   description?: ReactNode;
-  periodOptions: PeriodOption[];
-  periodValue: string;
+  /** Leave both out on a view that always covers the whole history; the period filter is hidden then. */
+  periodOptions?: PeriodOption[];
+  periodValue?: string;
+  /** More filters, shown before the period. */
+  filters?: ReactNode;
   /** A link back to the overview, shown above the title on detail pages. */
   back?: { href: string; label: string };
 }
 
 /** Title of a page plus the period filter, shared by every page. */
-export function PageHeader({ title, description, periodOptions, periodValue, back }: PageHeaderProps) {
+export function PageHeader({ title, description, periodOptions, periodValue, filters, back }: PageHeaderProps) {
   return (
     <header className="-mb-4 flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
@@ -35,7 +38,10 @@ export function PageHeader({ title, description, periodOptions, periodValue, bac
         )}
         {description && <p className="mt-2 max-w-[70ch] text-muted">{description}</p>}
       </div>
-      <PeriodSelect options={periodOptions} value={periodValue} />
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+        {filters}
+        {periodOptions && periodValue && <PeriodSelect options={periodOptions} value={periodValue} />}
+      </div>
     </header>
   );
 }

@@ -2,38 +2,51 @@
 
 import { DataStatus } from "@/components/data/DataStatus";
 import { usePeriodView } from "@/components/data/usePeriodView";
-import { ListeningByHour } from "@/components/dashboard/ListeningByHour";
-import { TimeOfDayRankings } from "@/components/dashboard/TimeOfDayRankings";
+import { ShowSelect } from "@/components/filters/ShowSelect";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { countByHour } from "@/lib/scrobbles/stats/byHour";
-import { topArtistsByTimeOfDay, topSongsByTimeOfDay } from "@/lib/scrobbles/timeOfDay";
-import { artistHref } from "@/lib/url";
+import { ConsistencySection } from "@/components/special/ConsistencySection";
+import { ForgottenSection } from "@/components/special/ForgottenSection";
+import { RecordsSection } from "@/components/special/RecordsSection";
+import { TimeOfDaySection } from "@/components/special/TimeOfDaySection";
+import { parsePage } from "@/lib/pagination";
+import { parseShow, type Show } from "@/lib/url";
+
+function describe(show: Show, periodPhrase: string): string {
+  switch (show) {
+    case "time":
+      return `When you listen, and to what, ${periodPhrase}.`;
+    case "consistency":
+      return "The artists you keep coming back to, since your first scrobble.";
+    case "forgotten":
+      return "Artists you played a lot and then left behind.";
+    case "records":
+      return `Your streaks, milestones and comebacks ${periodPhrase}.`;
+  }
+}
 
 export function SpecialView() {
   const view = usePeriodView();
   if (!view) return <DataStatus />;
-  const { data } = view;
+  const { params, all, data } = view;
+
+  const show = parseShow(params.show);
+  const page = parsePage(params.page);
+  // Consistency and forgotten favourites always cover the whole history.
+  const followsPeriod = show === "time" || show === "records";
 
   return (
     <>
       <PageHeader
         title="Special"
-        description={`When you listen, and to what, ${data.periodPhrase}.`}
-        periodOptions={data.periodOptions}
+        description={describe(show, data.periodPhrase)}
+        filters={<ShowSelect value={show} />}
+        periodOptions={followsPeriod ? data.periodOptions : undefined}
         periodValue={data.periodValue}
       />
-      <ListeningByHour data={countByHour(data.scrobbles)} />
-      <TimeOfDayRankings
-        title="Top artists by time of day"
-        subtitle="Morning 06–12, afternoon 12–18, evening 18–24, night 00–06 (UTC)"
-        rankings={topArtistsByTimeOfDay(data.scrobbles)}
-        hrefFor={(item) => artistHref(item.label, { period: data.periodValue })}
-      />
-      <TimeOfDayRankings
-        title="Top songs by time of day"
-        rankings={topSongsByTimeOfDay(data.scrobbles)}
-        hrefFor={(item) => artistHref(item.sublabel ?? "", { period: data.periodValue })}
-      />
+      {show === "time" && <TimeOfDaySection data={data} />}
+      {show === "consistency" && <ConsistencySection all={all} page={page} period={data.periodValue} />}
+      {show === "forgotten" && <ForgottenSection all={all} page={page} period={data.periodValue} />}
+      {show === "records" && <RecordsSection all={all} data={data} />}
     </>
   );
 }

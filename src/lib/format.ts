@@ -32,6 +32,11 @@ export function formatPercent(share: number): string {
   return percentFormat.format(share);
 }
 
+/** 0.828 → "83%" */
+export function formatWholePercent(share: number): string {
+  return `${formatNumber(Math.round(share * 100))}%`;
+}
+
 export function formatDate(value: Date | null): string {
   return value ? dateFormat.format(value) : "–";
 }

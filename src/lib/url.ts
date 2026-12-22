@@ -1,6 +1,11 @@
 /** Which full list a detail page shows. */
 export type DetailList = "songs" | "history";
 
+const SHOWS = ["time", "consistency", "forgotten", "records"] as const;
+
+/** Which view the Special page shows. */
+export type Show = (typeof SHOWS)[number];
+
 export interface ViewParams {
   /** `?period=` value; "all" is the default and left out of the URL. */
   period?: string;
@@ -8,19 +13,22 @@ export interface ViewParams {
   page?: number;
   /** `?list=` value on a detail page; "songs" is the default and left out of the URL. */
   list?: DetailList;
+  /** `?show=` value on the Special page; "time" is the default and left out of the URL. */
+  show?: Show;
 }
 
 /**
- * Builds a link to a page while keeping the view state (period, page, list) in
- * the URL. `names` go first in the query, e.g. the artist of a detail page.
+ * Builds a link to a page while keeping the view state (period, show, list, page)
+ * in the URL. `names` go first in the query, e.g. the artist of a detail page.
  */
 export function buildHref(
   pathname: string,
-  { period, page, list }: ViewParams = {},
+  { period, page, list, show }: ViewParams = {},
   names: Record<string, string> = {},
 ): string {
   const params = new URLSearchParams(names);
   if (period && period !== "all") params.set("period", period);
+  if (show && show !== "time") params.set("show", show);
   if (list && list !== "songs") params.set("list", list);
   if (page && page > 1) params.set("page", String(page));
 
@@ -62,4 +70,10 @@ export function firstParam(value: string | string[] | undefined): string {
 export function parseList(value: string | string[] | undefined): DetailList {
   const raw = Array.isArray(value) ? value[0] : value;
   return raw === "history" ? "history" : "songs";
+}
+
+/** Turns a `?show=` value into a Show; anything unknown means "time". */
+export function parseShow(value: string | string[] | undefined): Show {
+  const raw = firstParam(value);
+  return SHOWS.find((show) => show === raw) ?? "time";
 }

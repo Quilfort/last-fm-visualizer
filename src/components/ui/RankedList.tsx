@@ -7,6 +7,8 @@ interface RankedListProps {
   items: RankedItem[];
   /** Unit shown in the accessible description of each count, e.g. "plays". */
   unit?: string;
+  /** How a count is written, e.g. as a percentage. */
+  formatCount?: (count: number) => string;
   emptyMessage?: string;
   /** Count that fills a whole bar. Defaults to the first item's count; pass the #1 count on later pages. */
   maxCount?: number;
@@ -21,6 +23,7 @@ interface RankedListProps {
 export function RankedList({
   items,
   unit = "plays",
+  formatCount = formatNumber,
   emptyMessage = "No plays in this period.",
   maxCount,
   hrefFor,
@@ -67,9 +70,9 @@ export function RankedList({
 
           <span
             className="pt-px text-base leading-tight font-semibold tabular-nums font-stretch-[75%]"
-            aria-label={`${formatNumber(item.count)} ${unit}`}
+            aria-label={`${formatCount(item.count)} ${unit}`}
           >
-            {formatNumber(item.count)}
+            {formatCount(item.count)}
           </span>
         </li>
       ))}

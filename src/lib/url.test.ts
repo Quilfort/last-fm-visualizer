@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { albumHref, artistHref, buildHref, firstParam, hrefWithParam, parseList } from "./url";
+import { albumHref, artistHref, buildHref, firstParam, hrefWithParam, parseList, parseShow } from "./url";
 
 describe("buildHref", () => {
   it.each([
@@ -69,5 +69,26 @@ describe("hrefWithParam", () => {
     const [path, search] = artistHref(name).split("?");
     const url = new URL(hrefWithParam(path, search, "period", "2025"), "http://x");
     expect(url.searchParams.get("name")).toBe(name);
+  });
+});
+
+describe("parseShow", () => {
+  it.each([
+    [undefined, "time"],
+    ["consistency", "consistency"],
+    ["forgotten", "forgotten"],
+    ["records", "records"],
+    ["nonsense", "time"],
+    ["constructor", "time"],
+    [["records", "time"], "records"],
+  ])("parses %j as %s", (input, expected) => {
+    expect(parseShow(input)).toBe(expected);
+  });
+
+  it("is kept in the URL, except for the default", () => {
+    expect(buildHref("/special", { period: "2024", show: "consistency", page: 2 })).toBe(
+      "/special?period=2024&show=consistency&page=2",
+    );
+    expect(buildHref("/special", { show: "time" })).toBe("/special");
   });
 });
