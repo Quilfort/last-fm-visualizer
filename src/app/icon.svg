@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Equalizer bars in the site's two inks; the overlap is the two multiplied. -->
+  <path fill="#f5f6f8" d="M0 0h32v32H0z"/>
+  <path fill="#3255a4" d="M2 18h8v12h-8zM12 8h8v22h-8zM22 14h8v16h-8z"/>
+  <path fill="#e0207f" d="M2 12h8v10h-8zM12 2h8v10h-8zM22 8h8v10h-8z"/>
+  <path fill="#2c0b52" d="M2 18h8v4h-8zM12 8h8v4h-8zM22 14h8v4h-8z"/>
+</svg>
