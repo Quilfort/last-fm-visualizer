@@ -28,6 +28,21 @@ export function buildHref(
   return query ? `${pathname}?${query}` : pathname;
 }
 
+/**
+ * The current page with one search param changed; `null` removes it. Everything
+ * else in the URL stays (the names on a detail page, the list, the view), except
+ * the page number: other content starts at page 1 again.
+ */
+export function hrefWithParam(pathname: string, search: string, name: string, value: string | null): string {
+  const params = new URLSearchParams(search);
+  if (value === null) params.delete(name);
+  else params.set(name, value);
+  params.delete("page");
+
+  const query = params.toString();
+  return query ? `${pathname}?${query}` : pathname;
+}
+
 /** Link to the page of an artist. */
 export function artistHref(artist: string, view?: ViewParams): string {
   return buildHref("/artist", view, { name: artist });

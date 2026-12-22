@@ -30,7 +30,7 @@ export function ArtistView() {
   const view = usePeriodView();
   const data = view && artistData(view.all, firstParam(view.params.name), view.params);
   if (!view) return <DataStatus />;
-  if (!data) return <NotPlayed kind="artist" name={firstParam(view.params.name)} />;
+  if (!data) return <NotPlayed kind="artist" name={firstParam(view.params.name)} period={view.data.periodValue} />;
   const query = view.params;
 
   const { all, scrobbles: allInPeriod, subjectAll, subjectInPeriod, periodValue: period } = data;

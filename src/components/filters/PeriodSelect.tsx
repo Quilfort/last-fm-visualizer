@@ -1,24 +1,25 @@
 "use client";
 
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTransition } from "react";
 import type { PeriodOption } from "@/lib/scrobbles/types";
-import { buildHref } from "@/lib/url";
+import { hrefWithParam } from "@/lib/url";
 
 interface PeriodSelectProps {
   options: PeriodOption[];
   value: string;
 }
 
-/** Dropdown that stores the chosen period in the `?period=` search param. */
+/** Dropdown that stores the chosen period in the `?period=` search param. Needs a Suspense boundary. */
 export function PeriodSelect({ options, value }: PeriodSelectProps) {
   const router = useRouter();
   const pathname = usePathname();
+  const search = useSearchParams();
   const [isPending, startTransition] = useTransition();
 
   function handleChange(next: string) {
-    // A new period starts again at page 1.
-    startTransition(() => router.push(buildHref(pathname, { period: next }), { scroll: false }));
+    const href = hrefWithParam(pathname, search.toString(), "period", next === "all" ? null : next);
+    startTransition(() => router.push(href, { scroll: false }));
   }
 
   return (

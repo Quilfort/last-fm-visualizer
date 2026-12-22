@@ -29,7 +29,7 @@ export function AlbumView() {
   const view = usePeriodView();
   const data = view && albumData(view.all, firstParam(view.params.artist), firstParam(view.params.album), view.params);
   if (!view) return <DataStatus />;
-  if (!data) return <NotPlayed kind="album" name={firstParam(view.params.album)} />;
+  if (!data) return <NotPlayed kind="album" name={firstParam(view.params.album)} period={view.data.periodValue} />;
   const query = view.params;
 
   const { all, scrobbles: allInPeriod, subjectAll, subjectInPeriod, periodValue: period } = data;

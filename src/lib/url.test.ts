@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { albumHref, artistHref, buildHref, firstParam, parseList } from "./url";
+import { albumHref, artistHref, buildHref, firstParam, hrefWithParam, parseList } from "./url";
 
 describe("buildHref", () => {
   it.each([
@@ -51,5 +51,23 @@ describe("parseList", () => {
     [["history", "songs"], "history"],
   ])("parses %j as %s", (input, expected) => {
     expect(parseList(input)).toBe(expected);
+  });
+});
+
+describe("hrefWithParam", () => {
+  it.each([
+    ["/album", "artist=Phoebe+Bridgers&album=Punisher", "2025", "/album?artist=Phoebe+Bridgers&album=Punisher&period=2025"],
+    ["/artist", "name=A&period=2024&list=history&page=3", "last12", "/artist?name=A&period=last12&list=history"],
+    ["/artist", "name=A&period=2024", null, "/artist?name=A"],
+    ["/artists", "period=2024&page=2", null, "/artists"],
+    ["/artists", "", "2024", "/artists?period=2024"],
+  ])("%s?%s with period %j → %s", (path, search, period, expected) => {
+    expect(hrefWithParam(path, search, "period", period)).toBe(expected);
+  });
+
+  it.each(["AC/DC", "A & B=C", "Florence + the Machine", "100%"])("keeps the name %j intact", (name) => {
+    const [path, search] = artistHref(name).split("?");
+    const url = new URL(hrefWithParam(path, search, "period", "2025"), "http://x");
+    expect(url.searchParams.get("name")).toBe(name);
   });
 });
