@@ -42,3 +42,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Superpowers-documenten (ontwerpen en plannen): alleen voor lokale ontwikkeling
+docs/superpowers/
