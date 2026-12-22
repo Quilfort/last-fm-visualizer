@@ -52,7 +52,7 @@ export function RecordsSection({ all, data }: RecordsSectionProps) {
   return (
     <>
       <Card title="Records" subtitle="Days in UTC">
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <StatTile
             label="Most plays in one day"
             value={busiest ? formatNumber(busiest.count) : "–"}
@@ -71,7 +71,7 @@ export function RecordsSection({ all, data }: RecordsSectionProps) {
         </div>
       </Card>
 
-      <div className="grid gap-x-10 gap-y-14 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-x-10 gap-y-14 lg:grid-cols-2">
         <Card title="Milestones" subtitle="The song that was playing at your round numbers">
           {records.milestones.length > 0 ? (
             <ol className="flex flex-col gap-3">

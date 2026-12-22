@@ -14,6 +14,8 @@ interface RankedListProps {
   maxCount?: number;
   /** Makes each label a link, e.g. to the artist's page. */
   hrefFor?: (item: RankedItem) => string;
+  /** Lets a long sublabel continue on a second line instead of cutting it off with …. */
+  wrapSublabel?: boolean;
 }
 
 /**
@@ -27,6 +29,7 @@ export function RankedList({
   emptyMessage = "No plays in this period.",
   maxCount,
   hrefFor,
+  wrapSublabel = false,
 }: RankedListProps) {
   if (items.length === 0) {
     return <p className="text-sm text-muted">{emptyMessage}</p>;
@@ -59,7 +62,7 @@ export function RankedList({
               )}
             </p>
             {item.sublabel && (
-              <p className="truncate text-muted" title={item.sublabel}>
+              <p className={`text-muted ${wrapSublabel ? "" : "truncate"}`} title={item.sublabel}>
                 {item.sublabel}
               </p>
             )}

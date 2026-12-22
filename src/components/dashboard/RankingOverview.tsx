@@ -29,6 +29,7 @@ interface RankingOverviewProps {
   emptyMessage?: string;
   unit?: string;
   formatCount?: (count: number) => string;
+  wrapSublabel?: boolean;
   /** Count that fills a whole bar; the #1's count when left out. */
   maxCount?: number;
 }
@@ -47,6 +48,7 @@ export function RankingOverview({
   emptyMessage,
   unit,
   formatCount,
+  wrapSublabel,
   maxCount = ranking[0]?.count,
 }: RankingOverviewProps) {
   const current = paginate(ranking, page, PAGE_SIZE);
@@ -69,6 +71,7 @@ export function RankingOverview({
           emptyMessage={emptyMessage}
           unit={unit}
           formatCount={formatCount}
+          wrapSublabel={wrapSublabel}
         />
         <Pagination
           page={current.page}

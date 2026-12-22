@@ -45,6 +45,7 @@ export function ConsistencySection({ all, page, period }: ConsistencySectionProp
         emptyMessage="No artist has 100 plays over more than a year yet."
         page={page}
         basePath="/special"
+        wrapSublabel
         show="consistency"
         period={period}
         maxCount={1}

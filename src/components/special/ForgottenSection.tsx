@@ -33,6 +33,7 @@ export function ForgottenSection({ all, page, period }: ForgottenSectionProps) {
       emptyMessage="You still play all your favourites."
       page={page}
       basePath="/special"
+      wrapSublabel
       show="forgotten"
       period={period}
       hrefFor={(item) => artistHref(item.label, { period })}
