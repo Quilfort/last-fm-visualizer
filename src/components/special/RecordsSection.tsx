@@ -52,23 +52,28 @@ export function RecordsSection({ all, data }: RecordsSectionProps) {
   return (
     <>
       <Card title="Records" subtitle="Days in UTC">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <StatTile
-            label="Most plays in one day"
-            value={busiest ? formatNumber(busiest.count) : "–"}
-            hint={busiest ? formatDate(busiest.date) : undefined}
-          />
-          <StatTile
-            label="Longest streak"
-            value={streak ? formatDays(streak.days) : "–"}
-            hint={streak ? `${formatDate(streak.start)} – ${formatDate(streak.end)}` : undefined}
-          />
-          <StatTile
-            label="Song on repeat"
-            value={repeat ? `${formatNumber(repeat.count)} times` : "–"}
-            hint={repeat ? `${repeat.track} by ${repeat.artist}, ${formatDate(repeat.start)}` : undefined}
-          />
-        </div>
+        {busiest ? (
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <StatTile
+              label="Most plays in one day"
+              value={formatNumber(busiest.count)}
+              hint={formatDate(busiest.date)}
+            />
+            <StatTile
+              label="Longest streak"
+              value={streak ? formatDays(streak.days) : "–"}
+              hint={streak ? `${formatDate(streak.start)} – ${formatDate(streak.end)}` : undefined}
+            />
+            <StatTile
+              label="Song on repeat"
+              wrapHint
+              value={repeat ? `${formatNumber(repeat.count)} times` : "–"}
+              hint={repeat ? `${repeat.track} by ${repeat.artist}, ${formatDate(repeat.start)}` : undefined}
+            />
+          </div>
+        ) : (
+          <p className="text-sm text-muted">No dated plays {data.periodPhrase}.</p>
+        )}
       </Card>
 
       <div className="grid grid-cols-1 gap-x-10 gap-y-14 lg:grid-cols-2">
@@ -89,7 +94,7 @@ export function RecordsSection({ all, data }: RecordsSectionProps) {
               ))}
             </ol>
           ) : (
-            <p className="text-sm text-muted">No milestones in this period.</p>
+            <p className="text-sm text-muted">No milestones {data.periodPhrase}.</p>
           )}
         </Card>
 
@@ -106,7 +111,7 @@ export function RecordsSection({ all, data }: RecordsSectionProps) {
               ))}
             </ol>
           ) : (
-            <p className="text-sm text-muted">No comebacks in this period.</p>
+            <p className="text-sm text-muted">No comebacks {data.periodPhrase}.</p>
           )}
         </Card>
       </div>
