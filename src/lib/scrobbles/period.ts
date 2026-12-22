@@ -55,21 +55,36 @@ export function latestPlay(scrobbles: Scrobble[]): number {
 }
 
 /**
- * Keeps the scrobbles inside the period. All time keeps everything, including
- * undated plays; the other periods only keep plays with a real timestamp.
+ * Says whether a moment is inside the period. All time accepts everything,
+ * including undated plays; the other periods need a real timestamp. `now` is
+ * the newest play in the whole export (`latestPlay`).
  */
-export function filterByPeriod(scrobbles: Scrobble[], period: Period): Scrobble[] {
+export function periodTest(period: Period, now: number): (playedAt: Date | null) => boolean {
   switch (period.kind) {
     case "all":
-      return scrobbles;
+      return () => true;
     case "last12": {
-      const end = latestPlay(scrobbles);
-      const start = end - 365 * DAY_MS;
-      return scrobbles.filter((s) => s.playedAt !== null && s.playedAt.getTime() > start);
+      const start = now - 365 * DAY_MS;
+      return (playedAt) => playedAt !== null && playedAt.getTime() > start;
     }
     case "year":
-      return scrobbles.filter((s) => s.playedAt?.getUTCFullYear() === period.year);
+      return (playedAt) => playedAt?.getUTCFullYear() === period.year;
   }
+}
+
+/**
+ * Keeps the scrobbles inside the period. When `scrobbles` is only a part of the
+ * export (one artist, say), pass the export's newest play as `now`; otherwise
+ * "last 12 months" would count back from that artist's own last play.
+ */
+export function filterByPeriod(
+  scrobbles: Scrobble[],
+  period: Period,
+  now: number = latestPlay(scrobbles),
+): Scrobble[] {
+  if (period.kind === "all") return scrobbles;
+  const isInside = periodTest(period, now);
+  return scrobbles.filter((s) => isInside(s.playedAt));
 }
 
 /** Years that contain at least one play, newest first. */

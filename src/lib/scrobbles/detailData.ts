@@ -1,5 +1,5 @@
 import { buildPeriodData, type PeriodData, type SearchParams } from "./pageData";
-import { filterByPeriod } from "./period";
+import { filterByPeriod, latestPlay } from "./period";
 import { filterByAlbum, filterByArtist } from "./stats/detail";
 import type { Scrobble } from "./types";
 
@@ -15,7 +15,7 @@ export interface SubjectData extends PeriodData {
 function withPeriod(all: Scrobble[], subjectAll: Scrobble[], searchParams: SearchParams): SubjectData | null {
   if (subjectAll.length === 0) return null;
   const data = buildPeriodData(all, searchParams);
-  return { ...data, all, subjectAll, subjectInPeriod: filterByPeriod(subjectAll, data.period) };
+  return { ...data, all, subjectAll, subjectInPeriod: filterByPeriod(subjectAll, data.period, latestPlay(all)) };
 }
 
 /** The plays of an artist plus the period data, or null when it was never played. */

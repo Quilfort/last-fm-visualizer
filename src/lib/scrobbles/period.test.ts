@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { availableYears, filterByPeriod, parsePeriod, periodPhrase } from "./period";
+import { availableYears, filterByPeriod, parsePeriod, periodPhrase, periodTest } from "./period";
 import { scrobble } from "./testing";
 
 describe("parsePeriod", () => {
@@ -34,6 +34,19 @@ describe("filterByPeriod", () => {
 
   it("counts the last 12 months back from the newest play", () => {
     expect(tracks({ kind: "last12" })).toEqual(["new", "recent"]);
+  });
+
+  it("counts back from `now` when it is given", () => {
+    const now = Date.UTC(2030, 0, 1);
+    expect(filterByPeriod(plays, { kind: "last12" }, now)).toEqual([]);
+  });
+});
+
+describe("periodTest", () => {
+  it("rejects undated plays except for all time", () => {
+    expect(periodTest({ kind: "all" }, 0)(null)).toBe(true);
+    expect(periodTest({ kind: "last12" }, 0)(null)).toBe(false);
+    expect(periodTest({ kind: "year", year: 2024 }, 0)(null)).toBe(false);
   });
 });
 
