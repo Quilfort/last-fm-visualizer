@@ -56,7 +56,7 @@ export function ChartTopper({ rank, caption, name, href, byline, band, as: Headi
             name
           )}
         </Heading>
-        {byline && <p className="mt-2 text-lg font-semibold">{byline}</p>}
+        {byline && <div className="mt-2 text-lg font-semibold">{byline}</div>}
 
         {/* The band reaches back under the numeral so the inks overlap. */}
         <p className="print-band mt-4 -ml-10 flex min-h-10 items-center bg-accent py-1.5 pr-3 pl-12 font-semibold text-on-accent tabular-nums font-stretch-[87.5%] sm:-ml-20 sm:min-h-12 sm:py-2 sm:pr-4 sm:pl-[5.75rem] sm:text-lg">

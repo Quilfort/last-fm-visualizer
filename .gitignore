@@ -23,6 +23,9 @@
 # demo data, copied from data/scrobbles/ by scripts/copy-demo.mjs
 /public/demo/
 
+# half-written genre file, left when the lookup is stopped
+/data/genres/*.tmp
+
 # misc
 .DS_Store
 *.pem

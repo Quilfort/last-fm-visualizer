@@ -20,6 +20,10 @@ describe("isActive", () => {
     expect(isActive(item("/artists"), "/album")).toBe(false);
   });
 
+  it("marks Genres on the page of a genre", () => {
+    expect(isActive(item("/genres"), "/genre")).toBe(true);
+  });
+
   it("does not match a section that merely starts with the same letters", () => {
     expect(isActive(item("/albums"), "/albums-extra")).toBe(false);
   });

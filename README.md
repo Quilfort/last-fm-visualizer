@@ -19,8 +19,9 @@ The site has a menu along the top with these sections:
 | **Artists** (`/artists`) | Every artist you listened to, ranked by plays, 50 per page |
 | **Songs** (`/songs`) | Every song, ranked by plays |
 | **Albums** (`/albums`) | Every album, ranked by plays |
+| **Genres** (`/genres`) | Your genres ranked by plays, how big each was per year, and the top genres per part of the day. Click a genre for its page (`/genre?name=<genre>`): rank, top artists, songs and albums, and plays per year |
 | **Special** (`/special`) | Four views, chosen with a dropdown. **Time of day**: plays per hour, and top artists and songs for morning (06–12), afternoon (12–18), evening (18–24) and night (00–06). **Consistency**: artists by the share of months, since your first play, in which you played them. **Forgotten favourites**: artists with 100 plays or more, but none in the last year. **Records**: busiest day, longest streak, song on repeat, milestones and comebacks |
-| **Artist** (`/artist?name=<name>`) | One artist: all-time rank, plays and share of your plays, first and last play, plays and rank per year, top songs, albums, when you listen (per hour and weekday), records (busiest day, longest streak), and the full list of songs or every play |
+| **Artist** (`/artist?name=<name>`) | One artist: all-time rank, plays and share of your plays, first and last play, plays and rank per year, top songs, albums, when you listen (per hour and weekday), records (busiest day, longest streak), the genre, and the full list of songs or every play |
 | **Album** (`/album?artist=<artist>&album=<album>`) | The same for one album, with its share of the artist's plays and the songs on it |
 | **Upload own data** (`/upload`) | How to get your export, and a file picker that loads it |
 
@@ -44,7 +45,7 @@ All times are in **UTC**, the same as the export.
 3. Then either:
    - **Upload it on the site:** click **Upload own data** in the header and pick the file.
      It is parsed in your browser and kept there (IndexedDB), so it survives a reload
-     and is never sent to a server. **Back to demo** in the header forgets it again.
+     and the file is never sent to a server (for genres, see below). **Back to demo** in the header forgets it again.
    - **Make it the demo data:** put it in `data/scrobbles/`. Before `npm run dev` and
      `npm run build`, `scripts/copy-demo.mjs` copies the most recently modified `.csv`
      there to `public/demo/scrobbles.csv`. Visitors who have not uploaded anything see
@@ -61,11 +62,40 @@ uts,utc_time,artist,artist_mbid,album,album_mbid,track,track_mbid
 > it. And `data/scrobbles/` is committed, so a public repository publishes it too. If you
 > don't want that, leave `data/scrobbles/` empty (or ignore it in git) and delete
 > `public/demo/scrobbles.csv` if an earlier run left it there: the site then shows only
-> uploaded data. Uploaded files never leave the visitor's browser.
+> uploaded data. `data/genres/artists.json` names the artists too, so empty it to `{}` as well.
+> An uploaded file never leaves the visitor's browser. To find genres, the
+> browser does send the names and IDs of artists the site does not know yet, and song IDs, to
+> ListenBrainz and MusicBrainz; not when or how often they were played.
+
+### Genres
+
+A Last.fm export has no genres, so the site finds them at [ListenBrainz](https://listenbrainz.org)
+and [MusicBrainz](https://musicbrainz.org): free and without a key. Every artist gets one main
+genre (Pop, Indie & Alternative, R&B & Soul, …); the precise genres are labels on the artist page.
+
+- **`data/genres/artists.json`** keeps what was found. `npm run dev` and `npm run build` look up
+  new artists for at most 60 seconds. Artists without an ID in the export that you played fewer
+  than 5 times are left to **`npm run genres`**, which has no time limit; you can stop it and
+  start it again. **Commit the file afterwards**: the build on GitHub looks up new artists too,
+  but can't save them.
+- **`data/genres/corrections.json`** is yours: a genre there always wins. `npm run genres` lists the
+  artists with 100 plays or more that still have none.
+
+  ```json
+  { "The Opposites": { "genre": "Hip-hop", "labels": ["nederhop"] } }
+  ```
+
+- To count a precise genre under another main genre, move it in `src/lib/genres/table.ts`.
+- An artist stays **Unknown** when MusicBrainz has no genre for it, or when several artists share the
+  name and it is not clear which one you played.
+- After an upload the browser looks up the artists the site doesn't know, and keeps the result.
+
+The genres are [CC BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/): credit the
+source (the site does) and don't use them commercially.
 
 ## 2. Run it
 
-Requires Node.js 22.13+, 24 or 26+ (developed on Node 24).
+Requires Node.js 22.18+, 24 or 26+ (developed on Node 24).
 
 ```bash
 npm install
@@ -85,6 +115,7 @@ tests, builds with the right base path and publishes the site. Turn it on once u
 | Command | What it does |
 | --- | --- |
 | `npm run dev` | Start the dev server |
+| `npm run genres` | Find a genre for every artist that has none yet |
 | `npm run build` | Static export to `out/`; serve that folder with any static web server |
 | `npm run lint` | ESLint |
 | `npm test` | Run the unit tests once |
@@ -101,6 +132,7 @@ to the code as `*.test.ts` and cover:
 - Period filtering: all time, a year, and the last 12 months, also for one artist or album
 - Consistent and forgotten artists: thresholds, month boundaries, ties, merged spellings
 - Records: songs on repeat, milestones and comebacks, for all time and within a period
+- Genres: the main genre, corrections, artists that share a name, the lookup when a service is slow or down, shares per year
 - Time of day: hour boundaries, full coverage of all 24 hours, rankings per time slot, busiest hour
 - Paging and links: page numbers, the pager window, URLs that keep the period, changing one filter without losing the rest, the active menu item
 
@@ -113,24 +145,28 @@ The tests use small hand-made fixtures, so they don't need your own CSV.
 
 ```
 data/scrobbles/          your Last.fm CSV export, copied to public/demo/ as the demo data
-scripts/copy-demo.mjs    does that copy before dev and build
+data/genres/             the genre of every artist, and your corrections
+scripts/copy-demo.mjs    copies the export before dev and build
+scripts/genres.mjs       finds genres for new artists
 src/
-  app/                   one folder per page: page.tsx (Home), artists/, songs/, albums/, special/,
-                         artist/ and album/ (detail pages), upload/. Each page.tsx renders a
+  app/                   one folder per page: page.tsx (Home), artists/, songs/, albums/, genres/, special/,
+                         artist/, album/ and genre/ (detail pages), upload/. Each page.tsx renders a
                          client *View.tsx next to it. layout.tsx holds the provider and header
   components/
-    data/                ScrobblesProvider (upload or demo), usePeriodView, DataStatus, DocumentTitle
+    data/                ScrobblesProvider (upload or demo), GenresProvider, usePeriodView, DataStatus, DocumentTitle
     layout/              SiteHeader, NavLinks, DataSourceBadge, PageHeader, navigation.ts (the menu)
     ui/                  generic building blocks: Card, StatTile, RankedList, Pagination, Icon, MusicLoader
     charts/              Recharts wrappers (client components)
     filters/             PeriodSelect (?period=) and ShowSelect (?show=), client components
     special/             the views of the Special page, e.g. ConsistencySection
+    genres/              parts of the genre pages, e.g. GenresPerYear
     dashboard/           page sections composed from ui/ and charts/, e.g. RankingOverview
     detail/              sections of the artist and album pages, e.g. YearsCard, FullListCard
   lib/
     format.ts            number, date and hour formatting
     pagination.ts        paging a list and the pager's page numbers
     url.ts               links that keep the period, page, list and view in the URL, and artist/album links
+    genres/              the main genres, which genre counts for which, and the lookup
     scrobbles/
       store.ts           keeps an upload in the browser (IndexedDB)
       readExport.ts      checks line 1 of an uploaded file, then parses it
@@ -142,6 +178,7 @@ src/
       stats/             rankBy (one engine for every top artists, songs or albums list), summary, plays per hour,
                          detail.ts: per year, rank per year, first/last play, streaks, weekdays,
                          loyalty.ts: consistent and forgotten artists,
+                         genres.ts: genres by plays, per year and per part of the day,
                          records.ts: song on repeat, milestones, comebacks
 ```
 

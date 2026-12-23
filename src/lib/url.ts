@@ -61,6 +61,11 @@ export function albumHref(artist: string, album: string, view?: ViewParams): str
   return buildHref("/album", view, { artist, album });
 }
 
+/** Link to the page of a main genre. */
+export function genreHref(genre: string, view?: ViewParams): string {
+  return buildHref("/genre", view, { name: genre });
+}
+
 /** The first value of a search param, or "" when it is missing. */
 export function firstParam(value: string | string[] | undefined): string {
   return (Array.isArray(value) ? value[0] : value) ?? "";

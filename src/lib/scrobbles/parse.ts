@@ -1,5 +1,6 @@
 import Papa from "papaparse";
-import type { Scrobble } from "./types";
+import { keyOf } from "./stats/rank.ts";
+import type { Scrobble } from "./types.ts";
 
 /** A row of the Last.fm CSV export, exactly as it appears in the file. */
 interface CsvRow {
@@ -33,10 +34,46 @@ function toScrobble(row: CsvRow): Scrobble {
   };
 }
 
+/** The MusicBrainz IDs an export has for an artist: its own, and that of one of its songs. Often missing. */
+export interface ArtistId {
+  artistId?: string;
+  songId?: string;
+}
+
+/** By `keyOf(artist)`. */
+export type ArtistIds = Map<string, ArtistId>;
+
+export interface ParsedExport {
+  scrobbles: Scrobble[];
+  artistIds: ArtistIds;
+}
+
+/** Keeps the first ID seen for each artist; looking up genres needs no more than one. */
+function collectIds(rows: CsvRow[]): ArtistIds {
+  const ids: ArtistIds = new Map();
+  for (const row of rows) {
+    if (!row.artist_mbid && !row.track_mbid) continue;
+    const key = keyOf(row.artist.trim());
+    const known = ids.get(key);
+    if (!known) ids.set(key, { artistId: row.artist_mbid || undefined, songId: row.track_mbid || undefined });
+    else {
+      known.artistId ||= row.artist_mbid || undefined;
+      known.songId ||= row.track_mbid || undefined;
+    }
+  }
+  return ids;
+}
+
+/** Parses the text of a Last.fm scrobbles CSV export, with the IDs that help to find genres. */
+export function parseExport(csv: string): ParsedExport {
+  const { data } = Papa.parse<CsvRow>(csv, { header: true, skipEmptyLines: true });
+  const rows = data.filter((row) => row.artist && row.track);
+  return { scrobbles: rows.map(toScrobble), artistIds: collectIds(rows) };
+}
+
 /** Parses the text of a Last.fm scrobbles CSV export. */
 export function parseScrobblesCsv(csv: string): Scrobble[] {
-  const { data } = Papa.parse<CsvRow>(csv, { header: true, skipEmptyLines: true });
-  return data.filter((row) => row.artist && row.track).map(toScrobble);
+  return parseExport(csv).scrobbles;
 }
 
 /** The columns line 1 of a Last.fm scrobbles export must have, in this order. */

@@ -11,6 +11,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { href: "/artists", label: "Artists", also: ["/artist"] },
   { href: "/songs", label: "Songs" },
   { href: "/albums", label: "Albums", also: ["/album"] },
+  { href: "/genres", label: "Genres", also: ["/genre"] },
   { href: "/special", label: "Special" },
 ];
 

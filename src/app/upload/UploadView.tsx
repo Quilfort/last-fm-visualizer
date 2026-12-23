@@ -41,8 +41,8 @@ export function UploadView() {
 
     setUpload({ status: "reading", fileName: file.name });
     try {
-      const scrobbles = await readExportFile(file);
-      await applyUpload(file.name, scrobbles);
+      const { scrobbles, artistIds } = await readExportFile(file);
+      await applyUpload(file.name, scrobbles, artistIds);
       setUpload({ status: "done", count: scrobbles.length });
       router.push("/");
     } catch (error) {
@@ -63,8 +63,9 @@ export function UploadView() {
           Upload own data
         </h1>
         <p className="mt-2 max-w-[70ch] text-muted">
-          See your own listening history here. Your file is read in this browser and kept only on this device; it is
-          never sent anywhere.
+          See your own listening history here. Your file is read in this browser and kept only on this device. To find
+          genres, the browser sends the names and IDs of artists the site does not know yet, and song IDs, to
+          ListenBrainz and MusicBrainz; not when or how often you played them.
         </p>
       </header>
 

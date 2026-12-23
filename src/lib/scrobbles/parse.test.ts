@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isValidHeader, parseScrobblesCsv } from "./parse";
+import { isValidHeader, parseExport, parseScrobblesCsv } from "./parse";
 
 const HEADER = "uts,utc_time,artist,artist_mbid,album,album_mbid,track,track_mbid";
 
@@ -45,5 +45,21 @@ describe("isValidHeader", () => {
     ["data on line 1", `"1797347475","15 Dec 2026, 15:11","Bon Iver","","i,i","","Hey, Ma",""\n${HEADER}`],
   ])("refuses %s", (_, text) => {
     expect(isValidHeader(text)).toBe(false);
+  });
+});
+
+describe("parseExport", () => {
+  it("keeps one artist ID and one song ID per artist, whatever the case of the name", () => {
+    const { scrobbles, artistIds } = parseExport(
+      [
+        "uts,utc_time,artist,artist_mbid,album,album_mbid,track,track_mbid",
+        '"3","","HAIM","","","","The Wire",""',
+        '"2","","Haim","","","","Falling","song-1"',
+        '"1","","HAIM","artist-1","","","Forever","song-2"',
+        '"1","","Nobody","","","","Song",""',
+      ].join("\n"),
+    );
+    expect(scrobbles).toHaveLength(4);
+    expect(artistIds).toEqual(new Map([["haim", { artistId: "artist-1", songId: "song-1" }]]));
   });
 });

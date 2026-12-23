@@ -2,6 +2,7 @@
 
 import { DataStatus } from "@/components/data/DataStatus";
 import { usePeriodView } from "@/components/data/usePeriodView";
+import { useGenres } from "@/components/data/GenresProvider";
 import { DocumentTitle } from "@/components/data/DocumentTitle";
 import { NotPlayed } from "@/components/detail/NotPlayed";
 import { TopListCard } from "@/components/dashboard/TopListCard";
@@ -10,6 +11,7 @@ import { FullListCard } from "@/components/detail/FullListCard";
 import { ListeningPatternCard } from "@/components/detail/ListeningPatternCard";
 import { RecordsCard } from "@/components/detail/RecordsCard";
 import { YearsCard } from "@/components/detail/YearsCard";
+import { GenreLine } from "@/components/genres/GenreLine";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Card } from "@/components/ui/Card";
 import { ChartTopper } from "@/components/ui/ChartTopper";
@@ -28,6 +30,7 @@ const TOP_SONGS = 10;
 
 export function ArtistView() {
   const view = usePeriodView();
+  const genres = useGenres();
   const data = view && artistData(view.all, firstParam(view.params.name), view.params);
   if (!view) return <DataStatus />;
   if (!data) return <NotPlayed kind="artist" name={firstParam(view.params.name)} period={view.data.periodValue} />;
@@ -58,6 +61,11 @@ export function ArtistView() {
           rank={stats.allTime.rank}
           caption={`All-time rank among your artists`}
           name={name}
+          byline={
+            genres.status === "ready" && (
+              <GenreLine genre={genres.index.genreOf(name)} labels={genres.index.labelsOf(name)} period={period} />
+            )
+          }
           band={`${formatNumber(stats.allTime.count)} plays since your first scrobble`}
         />
       )}

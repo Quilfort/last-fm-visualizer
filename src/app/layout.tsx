@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Archivo } from "next/font/google";
+import { GenresProvider } from "@/components/data/GenresProvider";
 import { ScrobblesProvider } from "@/components/data/ScrobblesProvider";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import "./globals.css";
@@ -21,10 +22,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`${archivo.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col font-sans">
         <ScrobblesProvider>
-          <SiteHeader />
-          <main className="mx-auto flex w-full max-w-6xl flex-col gap-14 px-4 pt-8 pb-20 sm:px-6 lg:px-10">
-            {children}
-          </main>
+          <GenresProvider>
+            <SiteHeader />
+            <main className="mx-auto flex w-full max-w-6xl flex-col gap-14 px-4 pt-8 pb-20 sm:px-6 lg:px-10">
+              {children}
+            </main>
+          </GenresProvider>
         </ScrobblesProvider>
       </body>
     </html>

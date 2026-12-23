@@ -32,6 +32,11 @@ export function formatPercent(share: number): string {
   return percentFormat.format(share);
 }
 
+/** Like formatPercent, but "<0,1%" for something that would round to nothing. */
+export function formatShare(share: number): string {
+  return share > 0 && share < 0.001 ? `<${percentFormat.format(0.001)}` : percentFormat.format(share);
+}
+
 /** 0.828 → "83%" */
 export function formatWholePercent(share: number): string {
   return `${formatNumber(Math.round(share * 100))}%`;

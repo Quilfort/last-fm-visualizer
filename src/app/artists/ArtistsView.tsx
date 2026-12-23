@@ -1,6 +1,7 @@
 "use client";
 
 import { DataStatus } from "@/components/data/DataStatus";
+import { useGenres } from "@/components/data/GenresProvider";
 import { usePeriodView } from "@/components/data/usePeriodView";
 import { RankingOverview } from "@/components/dashboard/RankingOverview";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -10,8 +11,14 @@ import { artistHref } from "@/lib/url";
 
 export function ArtistsView() {
   const view = usePeriodView();
+  const genres = useGenres();
   if (!view) return <DataStatus />;
   const { params, data } = view;
+  const artists = topArtists(data.scrobbles);
+  const ranking =
+    genres.status === "ready"
+      ? artists.map((artist) => ({ ...artist, sublabel: genres.index.genreOf(artist.label) }))
+      : artists;
 
   return (
     <>
@@ -22,7 +29,7 @@ export function ArtistsView() {
         periodValue={data.periodValue}
       />
       <RankingOverview
-        ranking={topArtists(data.scrobbles)}
+        ranking={ranking}
         noun="artists"
         page={parsePage(params.page)}
         basePath="/artists"

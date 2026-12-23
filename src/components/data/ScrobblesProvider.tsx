@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { parseScrobblesCsv } from "@/lib/scrobbles/parse";
+import { parseScrobblesCsv, type ArtistIds } from "@/lib/scrobbles/parse";
 import { clearUpload, loadUpload, saveUpload } from "@/lib/scrobbles/store";
 import type { Scrobble } from "@/lib/scrobbles/types";
 
@@ -18,12 +18,12 @@ export type ScrobblesState =
   | ({ status: "loading" } & LoadingStep)
   | { status: "error"; message: string }
   | { status: "ready"; scrobbles: Scrobble[]; source: "demo" }
-  | { status: "ready"; scrobbles: Scrobble[]; source: "upload"; fileName: string };
+  | { status: "ready"; scrobbles: Scrobble[]; source: "upload"; fileName: string; artistIds: ArtistIds };
 
 interface ScrobblesContextValue {
   state: ScrobblesState;
   /** Keeps an uploaded export in this browser and shows it everywhere. */
-  applyUpload: (fileName: string, scrobbles: Scrobble[]) => Promise<void>;
+  applyUpload: (fileName: string, scrobbles: Scrobble[], artistIds?: ArtistIds) => Promise<void>;
   /** Forgets the upload and goes back to the demo data. */
   resetToDemo: () => Promise<void>;
 }
@@ -105,7 +105,8 @@ export function ScrobblesProvider({ children }: { children: ReactNode }) {
       .then(async (upload) => {
         if (cancelled) return;
         if (upload) {
-          setState({ status: "ready", source: "upload", fileName: upload.fileName, scrobbles: upload.scrobbles });
+          const { fileName, scrobbles, artistIds = new Map() } = upload;
+          setState({ status: "ready", source: "upload", fileName, scrobbles, artistIds });
         } else {
           await showDemo();
         }
@@ -115,10 +116,10 @@ export function ScrobblesProvider({ children }: { children: ReactNode }) {
     };
   }, [showDemo]);
 
-  const applyUpload = useCallback(async (fileName: string, scrobbles: Scrobble[]) => {
-    await saveUpload({ fileName, uploadedAt: new Date(), scrobbles });
+  const applyUpload = useCallback(async (fileName: string, scrobbles: Scrobble[], artistIds: ArtistIds = new Map()) => {
+    await saveUpload({ fileName, uploadedAt: new Date(), scrobbles, artistIds });
     uploadShown.current = true;
-    setState({ status: "ready", source: "upload", fileName, scrobbles });
+    setState({ status: "ready", source: "upload", fileName, scrobbles, artistIds });
   }, []);
 
   const resetToDemo = useCallback(async () => {

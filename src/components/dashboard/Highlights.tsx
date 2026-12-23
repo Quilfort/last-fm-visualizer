@@ -6,6 +6,8 @@ import { albumHref, buildHref } from "@/lib/url";
 interface HighlightsProps {
   topSong?: RankedItem;
   topAlbum?: RankedItem;
+  /** Null while the genres load, or when nothing in the period has one. */
+  topGenre: RankedItem | null;
   peakHour: HourBucket | null;
   /** Current period, kept in the links. */
   period: string;
@@ -15,10 +17,10 @@ function plays(item: RankedItem): string {
   return `${formatNumber(item.count)} plays`;
 }
 
-/** The #1 song and album and the busiest hour, next to the #1 artist above them. */
-export function Highlights({ topSong, topAlbum, peakHour, period }: HighlightsProps) {
+/** The #1 song, album and genre and the busiest hour, next to the #1 artist above them. */
+export function Highlights({ topSong, topAlbum, topGenre, peakHour, period }: HighlightsProps) {
   return (
-    <div className="grid gap-3 sm:grid-cols-3">
+    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
       <StatTile
         variant="text"
         label="Most played song"
@@ -34,6 +36,13 @@ export function Highlights({ topSong, topAlbum, peakHour, period }: HighlightsPr
         href={
           topAlbum?.sublabel ? albumHref(topAlbum.sublabel, topAlbum.label, { period }) : buildHref("/albums", { period })
         }
+      />
+      <StatTile
+        variant="text"
+        label="Top genre"
+        value={topGenre?.label ?? "–"}
+        hint={topGenre ? plays(topGenre) : undefined}
+        href={buildHref("/genres", { period })}
       />
       <StatTile
         variant="text"

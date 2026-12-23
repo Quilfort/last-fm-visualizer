@@ -1,3 +1,5 @@
+import type { GenreStore } from "../genres/genres";
+import type { ArtistIds } from "./parse";
 import type { Scrobble } from "./types";
 
 /** An export the visitor uploaded, as kept in their browser. */
@@ -5,11 +7,14 @@ export interface StoredUpload {
   fileName: string;
   uploadedAt: Date;
   scrobbles: Scrobble[];
+  /** Missing in uploads from before the site had genres. */
+  artistIds?: ArtistIds;
 }
 
 const DB_NAME = "last-fm-visualizer";
 const STORE = "uploads";
 const KEY = "current";
+const GENRES_KEY = "genres";
 
 function openDb(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
@@ -49,4 +54,13 @@ export async function saveUpload(upload: StoredUpload): Promise<void> {
 /** Forgets the upload, so the demo data shows again. */
 export async function clearUpload(): Promise<void> {
   await run("readwrite", (store) => store.delete(KEY));
+}
+
+/** The genres this browser looked up earlier. They stay when the upload goes. */
+export async function loadGenreCache(): Promise<GenreStore> {
+  return ((await run("readonly", (store) => store.get(GENRES_KEY))) as GenreStore | undefined) ?? {};
+}
+
+export async function saveGenreCache(genres: GenreStore): Promise<void> {
+  await run("readwrite", (store) => store.put(genres, GENRES_KEY));
 }

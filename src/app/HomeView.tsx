@@ -1,6 +1,7 @@
 "use client";
 
 import { DataStatus } from "@/components/data/DataStatus";
+import { useGenres } from "@/components/data/GenresProvider";
 import { usePeriodView } from "@/components/data/usePeriodView";
 import { Highlights } from "@/components/dashboard/Highlights";
 import { SummaryTiles } from "@/components/dashboard/SummaryTiles";
@@ -10,6 +11,7 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { ChartTopper } from "@/components/ui/ChartTopper";
 import { formatNumber } from "@/lib/format";
 import { countByHour, peakHour } from "@/lib/scrobbles/stats/byHour";
+import { topGenres } from "@/lib/scrobbles/stats/genres";
 import { summarize } from "@/lib/scrobbles/stats/summary";
 import { topAlbums, topArtists, topTracks } from "@/lib/scrobbles/stats/top";
 import { topArtistsByTimeOfDay } from "@/lib/scrobbles/timeOfDay";
@@ -19,6 +21,7 @@ const PREVIEW_SIZE = 5;
 
 export function HomeView() {
   const view = usePeriodView();
+  const genres = useGenres();
   if (!view) return <DataStatus />;
   const { data } = view;
   const { scrobbles, periodValue: period, periodPhrase } = data;
@@ -27,6 +30,7 @@ export function HomeView() {
   const songs = topTracks(scrobbles, PREVIEW_SIZE);
   const albums = topAlbums(scrobbles, PREVIEW_SIZE);
   const [topArtist] = artists;
+  const [topGenre = null] = genres.status === "ready" ? topGenres(scrobbles, genres.index.genreOf, 1) : [];
 
   return (
     <>
@@ -54,6 +58,7 @@ export function HomeView() {
       <Highlights
         topSong={songs[0]}
         topAlbum={albums[0]}
+        topGenre={topGenre}
         peakHour={peakHour(countByHour(scrobbles))}
         period={period}
       />

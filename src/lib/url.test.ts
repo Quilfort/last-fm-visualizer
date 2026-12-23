@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { albumHref, artistHref, buildHref, firstParam, hrefWithParam, parseList, parseShow } from "./url";
+import { albumHref, artistHref, buildHref, firstParam, genreHref, hrefWithParam, parseList, parseShow } from "./url";
 
 describe("buildHref", () => {
   it.each([
@@ -30,6 +30,15 @@ describe("artistHref / albumHref", () => {
     expect(artistHref("AC/DC", { period: "2024" })).toBe("/artist?name=AC%2FDC&period=2024");
     expect(albumHref("Radiohead", "OK Computer")).toBe("/album?artist=Radiohead&album=OK+Computer");
     expect(albumHref("A", "B", { list: "history", page: 2 })).toBe("/album?artist=A&album=B&list=history&page=2");
+  });
+});
+
+describe("genreHref", () => {
+  it("keeps the & in a genre name", () => {
+    const url = new URL(genreHref("R&B & Soul", { period: "2024" }), "http://x");
+    expect(url.pathname).toBe("/genre");
+    expect(url.searchParams.get("name")).toBe("R&B & Soul");
+    expect(url.searchParams.get("period")).toBe("2024");
   });
 });
 

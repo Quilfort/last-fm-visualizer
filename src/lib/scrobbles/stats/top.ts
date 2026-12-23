@@ -1,5 +1,5 @@
-import type { RankedItem, Scrobble } from "../types";
-import { keyOf, rankBy } from "./rank";
+import type { RankedItem, Scrobble } from "../types.ts";
+import { keyOf, rankBy } from "./rank.ts";
 
 /* Each function returns the full ranking, or only the first `limit` items. */
 

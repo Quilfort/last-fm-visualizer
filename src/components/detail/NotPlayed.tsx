@@ -3,23 +3,44 @@ import { DocumentTitle } from "@/components/data/DocumentTitle";
 import { buildHref } from "@/lib/url";
 
 interface NotPlayedProps {
-  kind: "artist" | "album";
+  kind: "artist" | "album" | "genre";
   name: string;
   /** Current period, kept in the link to the overview. */
   period: string;
 }
 
-/** Shown on a detail page for an artist or album that is not in the loaded export. */
+const TEXTS = {
+  artist: {
+    overview: "/artists",
+    title: "Artist not found",
+    missing: "is not in your plays",
+    hint: "This artist does not appear in the loaded export.",
+  },
+  album: {
+    overview: "/albums",
+    title: "Album not found",
+    missing: "is not in your plays",
+    hint: "This album does not appear in the loaded export.",
+  },
+  genre: {
+    overview: "/genres",
+    title: "Genre not found",
+    missing: "is not one of the genres",
+    hint: "The site sorts artists into a fixed list of main genres.",
+  },
+} as const;
+
+/** Shown on a detail page for an artist, album or genre that does not exist. */
 export function NotPlayed({ kind, name, period }: NotPlayedProps) {
-  const overview = kind === "artist" ? "/artists" : "/albums";
+  const { overview, title, missing, hint } = TEXTS[kind];
   return (
     <div className="flex flex-col items-start gap-3">
-      <DocumentTitle title={kind === "artist" ? "Artist not found" : "Album not found"} />
+      <DocumentTitle title={title} />
       <h1 className="text-3xl font-black tracking-tight break-words font-stretch-[125%]">
-        {name ? `“${name}” is not in your plays` : `No ${kind} chosen`}
+        {name ? `“${name}” ${missing}` : `No ${kind} chosen`}
       </h1>
       <p className="max-w-[70ch] text-muted">
-        This {kind} does not appear in the loaded export. Pick one from the list instead.
+        {hint} Pick one from the list instead.
       </p>
       <Link href={buildHref(overview, { period })} className="font-semibold text-accent hover:underline">
         All {kind}s
