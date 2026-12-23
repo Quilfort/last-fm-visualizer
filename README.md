@@ -21,6 +21,7 @@ The site has a menu along the top with these sections:
 | **Albums** (`/albums`) | Every album, ranked by plays |
 | **Genres** (`/genres`) | Your genres ranked by plays, how big each was per year, and the top genres per part of the day. Click a genre for its page (`/genre?name=<genre>`): rank, top artists, songs and albums, and plays per year |
 | **Special** (`/special`) | Four views, chosen with a dropdown. **Time of day**: plays per hour, and top artists and songs for morning (06–12), afternoon (12–18), evening (18–24) and night (00–06). **Consistency**: artists by the share of months, since your first play, in which you played them. **Forgotten favourites**: artists with 100 plays or more, but none in the last year. **Records**: busiest day, longest streak, song on repeat, milestones and comebacks |
+| **Quiz** (`/quiz`) | A round of 10 questions about your own history, such as your most played artist of a year or who you often play at 17:00. You answer by picking an artist you listened to |
 | **Artist** (`/artist?name=<name>`) | One artist: all-time rank, plays and share of your plays, first and last play, plays and rank per year, top songs, albums, when you listen (per hour and weekday), records (busiest day, longest streak), the genre, and the full list of songs or every play |
 | **Album** (`/album?artist=<artist>&album=<album>`) | The same for one album, with its share of the artist's plays and the songs on it |
 | **Upload own data** (`/upload`) | How to get your export, and a file picker that loads it |
@@ -133,6 +134,7 @@ to the code as `*.test.ts` and cover:
 - Consistent and forgotten artists: thresholds, month boundaries, ties, merged spellings
 - Records: songs on repeat, milestones and comebacks, for all time and within a period
 - Genres: the main genre, corrections, artists that share a name, the lookup when a service is slow or down, shares per year
+- Quiz: which answers are right, ties, too little data, searching artists by name
 - Time of day: hour boundaries, full coverage of all 24 hours, rankings per time slot, busiest hour
 - Paging and links: page numbers, the pager window, URLs that keep the period, changing one filter without losing the rest, the active menu item
 
@@ -149,7 +151,7 @@ data/genres/             the genre of every artist, and your corrections
 scripts/copy-demo.mjs    copies the export before dev and build
 scripts/genres.mjs       finds genres for new artists
 src/
-  app/                   one folder per page: page.tsx (Home), artists/, songs/, albums/, genres/, special/,
+  app/                   one folder per page: page.tsx (Home), artists/, songs/, albums/, genres/, special/, quiz/,
                          artist/, album/ and genre/ (detail pages), upload/. Each page.tsx renders a
                          client *View.tsx next to it. layout.tsx holds the provider and header
   components/
@@ -160,6 +162,7 @@ src/
     filters/             PeriodSelect (?period=) and ShowSelect (?show=), client components
     special/             the views of the Special page, e.g. ConsistencySection
     genres/              parts of the genre pages, e.g. GenresPerYear
+    quiz/                parts of the quiz, e.g. ArtistPicker
     dashboard/           page sections composed from ui/ and charts/, e.g. RankingOverview
     detail/              sections of the artist and album pages, e.g. YearsCard, FullListCard
   lib/
@@ -167,6 +170,7 @@ src/
     pagination.ts        paging a list and the pager's page numbers
     url.ts               links that keep the period, page, list and view in the URL, and artist/album links
     genres/              the main genres, which genre counts for which, and the lookup
+    quiz/                the quiz questions, and finding an artist by name
     scrobbles/
       store.ts           keeps an upload in the browser (IndexedDB)
       readExport.ts      checks line 1 of an uploaded file, then parses it

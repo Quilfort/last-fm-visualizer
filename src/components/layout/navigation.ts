@@ -13,6 +13,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { href: "/albums", label: "Albums", also: ["/album"] },
   { href: "/genres", label: "Genres", also: ["/genre"] },
   { href: "/special", label: "Special" },
+  { href: "/quiz", label: "Quiz" },
 ];
 
 /** A nav item is active on its own pages (and every page below them). */
