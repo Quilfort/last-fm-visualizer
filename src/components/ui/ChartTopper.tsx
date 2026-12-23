@@ -45,7 +45,9 @@ export function ChartTopper({ rank, caption, name, href, byline, band, as: Headi
 
       <div className="min-w-0 flex-1">
         <p className="text-muted">{caption}</p>
-        <Heading className="mt-1 line-clamp-3 text-[clamp(2rem,5.5vw,4.5rem)] leading-[0.95] font-black tracking-tight break-words font-stretch-[112%]">
+        {/* The clamp cuts off what sticks out of the tight lines, so padding makes room for a "g" or an
+            accent. More at the bottom would show a strip of a hidden fourth line. */}
+        <Heading className="mt-[calc(0.25rem-0.14em)] -mb-[0.06em] line-clamp-3 pt-[0.14em] pb-[0.06em] text-[clamp(2rem,5.5vw,4.5rem)] leading-[0.95] font-black tracking-tight break-words font-stretch-[112%]">
           {href ? (
             <Link href={href} className="decoration-accent decoration-4 underline-offset-[0.12em] hover:underline">
               {name}
