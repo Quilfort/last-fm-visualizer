@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { parseScrobblesCsv } from "@/lib/scrobbles/parse";
 import { clearUpload, loadUpload, saveUpload } from "@/lib/scrobbles/store";
 import type { Scrobble } from "@/lib/scrobbles/types";
@@ -82,13 +82,18 @@ const errorMessage = (error: unknown) => (error instanceof Error ? error.message
 /** Loads the visitor's upload from this browser, or else the demo data, for every page. */
 export function ScrobblesProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<ScrobblesState>({ status: "loading", step: "start" });
+  /** Set once an upload is shown, so a demo load that is still running can't replace it. */
+  const uploadShown = useRef(false);
 
   const showDemo = useCallback(async () => {
+    const show = (next: ScrobblesState) => {
+      if (!uploadShown.current) setState(next);
+    };
     try {
-      const scrobbles = await loadDemo((step) => setState({ status: "loading", ...step }));
-      setState({ status: "ready", source: "demo", scrobbles });
+      const scrobbles = await loadDemo((step) => show({ status: "loading", ...step }));
+      show({ status: "ready", source: "demo", scrobbles });
     } catch (error) {
-      setState({ status: "error", message: errorMessage(error) });
+      show({ status: "error", message: errorMessage(error) });
     }
   }, []);
 
@@ -112,10 +117,12 @@ export function ScrobblesProvider({ children }: { children: ReactNode }) {
 
   const applyUpload = useCallback(async (fileName: string, scrobbles: Scrobble[]) => {
     await saveUpload({ fileName, uploadedAt: new Date(), scrobbles });
+    uploadShown.current = true;
     setState({ status: "ready", source: "upload", fileName, scrobbles });
   }, []);
 
   const resetToDemo = useCallback(async () => {
+    uploadShown.current = false;
     setState({ status: "loading", step: "start" });
     await clearUpload().catch(() => undefined);
     await showDemo();
